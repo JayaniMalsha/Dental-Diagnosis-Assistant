@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About DentAssist AI</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f8fc; color:#333; }
+        header {
+            background: #fff;
+            padding: 18px 40px;
+            display:flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: sticky;
+            top:0;
+        }
+        .logo { 
+            font-size: 28px; 
+            font-weight:bold; 
+            background: linear-gradient(135deg,#667eea 0%,#764ba2 100%); 
+            -webkit-background-clip:text; 
+            -webkit-text-fill-color:transparent; 
+        }
+        nav a { 
+            color:#667eea; 
+            margin-left:30px; 
+            text-decoration:none; 
+            font-weight:600; 
+            transition: all 0.3s ease; 
+        }
+        nav a:hover { color:#764ba2; }
+        .container { width:90%; max-width:1000px; margin:40px auto; }
+        .section { margin-bottom:30px; }
+        h2 { font-size:28px; margin-bottom:15px; color:#667eea; }
+        p, li { font-size:16px; margin-bottom:10px; color:#555; line-height:1.6; }
+        ul { list-style: disc; padding-left: 20px; }
+        ol { padding-left: 20px; }
+        footer { background: #fff; padding:30px 20px; text-align:center; border-top:1px solid #ddd; margin-top:40px; }
+        footer .footer-logo { font-size:22px; font-weight:bold; color:#667eea; }
+        footer p { color:#666; font-size:14px; margin:10px 0; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">DentAssist AI</div>
+    <nav>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('about') }}">About</a>
+        <a href="#dashboard">Analyze</a>
+        <a href="#feedback">Feedback</a>
+        <a href="{{ url_for('login') }}">Logout</a>
+    </nav>
+    </header>
+
+    <div class="container">
+        <!-- Product Overview -->
+        <div class="section">
+            <h2>🦷 Product Overview</h2>
+            <p>DentAssist AI is a web-based multimodal dental diagnosis assistant integrating intraoral images and patient symptoms to provide accurate, explainable, and actionable dental assessments.</p>
+            <p>It exists to provide early detection and accessible diagnosis for common dental conditions, reducing complications and healthcare costs.</p>
+        </div>
+
+        <!-- Key Features -->
+        <div class="section">
+            <h2>✨ Key Features</h2>
+            <ul>
+                <li>Image + text multimodal diagnosis</li>
+                <li>Confidence scores & visual highlights</li>
+                <li>Severity & risk assessment</li>
+                <li>Explainable natural-language summaries</li>
+                <li>Interactive PDF reports</li>
+            </ul>
+        </div>
+
+        <!-- How It Works -->
+        <div class="section">
+            <h2>⚙️ How It Works</h2>
+            <ol>
+                <li>1️⃣ Describe Your Symptoms</li>
+                <li>2️⃣ Upload Intraoral Images</li>
+                <li>3️⃣ Click “Predict”</li>
+                <li>4️⃣ View Results</li>
+                <li>5️⃣ Click “Clear” if needed</li>
+            </ol>
+        </div>
+
+        <!-- Team -->
+        <div class="section">
+            <h2>👨‍💻 Developer & Supervisor</h2>
+            <p>Developed by <strong>Ms. K.K. Jayani Malsha</strong> under supervision of <strong>Mr. Nishantha J. Chandrasena</strong>.</p>
+        </div>
+
+        <!-- Mission & Vision -->
+        <div class="section">
+            <h2>🎯 Mission & Vision</h2>
+            <p><strong>Mission:</strong> Make accurate, explainable, and accessible dental diagnosis available to everyone.</p>
+            <p><strong>Vision:</strong> Empower patients and clinicians with AI-driven insights for better oral health outcomes.</p>
+        </div>
+
+        <!-- Technology Stack -->
+        <div class="section">
+            <h2>💻 Technology Stack</h2>
+            <ul>
+                <li>Frontend: HTML, CSS, JavaScript</li>
+                <li>Backend: Python (Flask)</li>
+                <li>AI Models: CNN (image) + BERT (text)</li>
+                <li>Explainability: Grad-CAM, keyword highlighting, summaries</li>
+                <li>Database: SQLite</li>
+                <li>Web Deployment for desktop and mobile</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-logo">DentAssist AI</div>
+        <p>© 2026 DentAssist AI. All rights reserved.</p>
+    </footer>
+</body>
+</html>

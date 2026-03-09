@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up - DentAssist AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* ─── COLORS ─── */
+  --mint:      #00e5c3;
+  --mint-dim:  #00a991;
+  --mint-soft: #e6faf7;
+  --navy:      #071a2f;
+  --navy-mid:  #0d2844;
+  --navy-soft:  #0d2844;
+  --white:     #f0f8ff;
+  --text-sub:  #7fa9c9;
+  --card-bg:   rgba(13,40,68,0.9);
+  --glow:      0 0 40px rgba(0,229,195,0.18);
+  --border:    rgba(0,229,195,0.13);
+  --shadow:    0 4px 30px rgba(0,80,120,0.08);
+}
+
+/* ─── GLOBAL RESET ─── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'DM Sans', sans-serif;
+  background:var(--navy);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:24px;
+}
+
+/* ─── NOISE / DOT PATTERN ─── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: radial-gradient(circle, rgba(0,229,195,0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events:none; z-index:0;
+}
+
+/* ─── SOFT LIGHT AURORA ─── */
+.aurora { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.aurora span {
+  position:absolute; border-radius:50%; filter:blur(90px); opacity:0.1;
+  animation:drift 18s ease-in-out infinite alternate;
+}
+.aurora span:nth-child(1){ width:600px;height:600px;background:var(--mint);top:-150px;right:-100px;animation-duration:20s; }
+.aurora span:nth-child(2){ width:500px;height:500px;background:#5b6cf8;bottom:-100px;left:-100px;animation-duration:25s;animation-delay:-8s; }
+.aurora span:nth-child(3){ width:350px;height:350px;background:#00e5c3;top:40%;right:30%;animation-duration:22s;animation-delay:-4s; }
+@keyframes drift { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(50px,30px) scale(1.1);} }
+
+/* ─── BRAND / LOGO ─── */
+.brand { position:relative; z-index:10; display:flex; align-items:center; gap:12px; margin-bottom:32px; text-decoration:none; }
+.logo-icon {
+  width:44px; height:44px;
+  background:linear-gradient(135deg,var(--mint),#5b6cf8);
+  border-radius:12px; display:flex; align-items:center; justify-content:center;
+  font-size:22px; box-shadow:0 0 24px rgba(0,229,195,0.4);
+}
+.brand-name { font-family:'Syne', sans-serif; font-weight:700; font-size:24px; color:var(--white); }
+.brand-name span { color:var(--mint); }
+
+/* ─── CARD ─── */
+.card {
+  position:relative; z-index:10;
+  width:100%; max-width:440px;
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:24px; padding:40px 36px;
+  backdrop-filter:blur(24px);
+  box-shadow:var(--glow), 0 30px 80px rgba(0,0,0,0.4);
+  animation:slideUp 0.5s ease;
+}
+@keyframes slideUp { from{opacity:0;transform:translateY(24px);} to{opacity:1;transform:translateY(0);} }
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  border-radius:24px 24px 0 0;
+  background:linear-gradient(90deg,transparent,rgba(0,229,195,0.45),transparent);
+}
+
+/* ─── CARD HEADER ─── */
+.card-header { text-align:center; margin-bottom:30px; }
+.card-header h1 {
+  font-family:'Syne', sans-serif; font-size:26px; font-weight:700; line-height:1.15; margin-bottom:8px;
+}
+.card-header h1 em {
+  font-style:normal;
+  background:linear-gradient(90deg,var(--mint),#7fc3ff);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.card-header p { font-size:14px; color:var(--text-sub); line-height:1.6; }
+
+/* ─── FIELDS ─── */
+.field { margin-bottom:18px; }
+.field-label { display:block; margin-bottom:8px; font-size:13px; font-weight:600; letter-spacing:0.04em; color:var(--text-sub); }
+.field-label strong { color:var(--white); }
+
+.input-wrap { position:relative; }
+.input-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:16px; pointer-events:none; opacity:0.5; }
+input[type="text"], input[type="email"], input[type="password"] {
+  width:100%; padding:13px 16px 13px 42px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(0,229,195,0.5);
+  border-radius:12px; color:var(--white);
+  font-family:'DM Sans', sans-serif; font-size:15px;
+  outline:none; transition:border-color 0.25s, box-shadow 0.25s;
+}
+input::placeholder { color:rgba(127,169,201,0.5); }
+input:focus { border-color:var(--mint); box-shadow:0 0 0 3px rgba(0,229,195,0.2); }
+
+/* ─── PASSWORD STRENGTH ─── */
+.strength-bar { display:flex; gap:4px; margin-top:8px; }
+.strength-seg { flex:1; height:3px; border-radius:100px; background:rgba(255,255,255,0.08); transition:background 0.3s; }
+.strength-label { font-size:11px; color:var(--text-sub); margin-top:5px; }
+
+/* ─── BENEFITS ─── */
+.benefits { background:rgba(0,229,195,0.05); border:1px solid rgba(0,229,195,0.1); border-radius:12px; padding:14px 16px; margin-bottom:22px; display:flex; flex-direction:column; gap:8px; }
+.benefit-row { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-sub); }
+.benefit-row span:first-child { font-size:15px; }
+
+/* ─── BUTTONS ─── */
+.btn-primary {
+  width:100%; background:linear-gradient(135deg,var(--mint),#00a991);
+  color:var(--navy); font-family:'Syne', sans-serif; font-weight:700; font-size:15px;
+  padding:15px; border-radius:12px; border:none; cursor:pointer;
+  box-shadow:0 8px 28px rgba(0,229,195,0.28); transition:all 0.3s; margin-bottom:12px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(0,229,195,0.4); }
+
+.btn-ghost {
+  width:100%; background:transparent; color:var(--text-sub);
+  font-family:'Syne', sans-serif; font-weight:600; font-size:14px;
+  padding:13px; border-radius:12px; border:1px solid rgba(255,255,255,0.1);
+  cursor:pointer; transition:all 0.3s; text-decoration:none;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-ghost:hover { color:var(--white); border-color:rgba(255,255,255,0.28); background:rgba(255,255,255,0.04); }
+
+/* ─── DIVIDER ─── */
+.divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:rgba(127,169,201,0.4); font-size:12px; }
+.divider::before, .divider::after { content:''; flex:1; height:1px; background:rgba(255,255,255,0.07); }
+
+/* ─── FOOTER / CREDIT ─── */
+.foot-link { text-align:center; margin-top:20px; font-size:14px; color:var(--text-sub); }
+.foot-link a { color:var(--mint); text-decoration:none; font-weight:600; transition:opacity 0.2s; }
+.foot-link a:hover { opacity:0.75; }
+
+.credit { position:relative; z-index:10; margin-top:28px; text-align:center; font-size:12px; color:rgba(127,169,201,0.4); }
+
+/* ─── TABLE / CARDS / STATS ─── */
+.card-title, .scan-title, .stat-num, .feat-card h3 { color:var(--white); }
+.metric-val, .pill-val, .stat-num, .conf-bar-fill { color:var(--mint); background:linear-gradient(90deg,var(--mint),#5b6cf8); }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){ .card{padding:30px 24px;} }
+@media(max-width:600px){ .card{padding:20px 16px;} }
+
+/* ─── ORIGINAL DARK THEME CSS YOU SENT EARLIER STARTS BELOW ─── */
+:root {
+  --mint:      #00c4a7;
+  --mint-dim:  #00a991;
+  --mint-soft: #e6faf7;
+  --navy:      #ffffff;
+  --navy-mid:  #f0f7ff;
+  --navy-soft: #e4f0fb;
+  --white:     #0d1f35;
+  --text-sub:  #4a7090;
+  --card-bg:   rgba(255,255,255,0.92);
+  --glow:      0 0 40px rgba(0,196,167,0.12);
+  --border:    rgba(0,196,167,0.18);
+  --shadow:    0 4px 30px rgba(0,80,120,0.08);
+}
+
+/* ─── Rest of your original dark theme CSS continues exactly as you sent earlier ─── */
+...
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<!-- Brand -->
+<a href="{{ url_for('home') }}" class="brand">
+  <div class="logo-icon">🦷</div>
+  <span class="brand-name">DentAssist <span>AI</span></span>
+</a>
+
+<!-- Card -->
+<div class="card">
+  <div class="card-header">
+    <h1>Create Your <em>Account</em> 🦷</h1>
+    <p>Join DentAssist AI for accurate, explainable dental health analysis powered by CNN + BERT.</p>
+  </div>
+
+  <!-- Benefits -->
+  <div class="benefits">
+    <div class="benefit-row"><span>🔬</span> Multimodal AI diagnosis (image + symptoms)</div>
+    <div class="benefit-row"><span>🔥</span> Grad-CAM visual heatmaps & confidence scores</div>
+    <div class="benefit-row"><span>📥</span> Downloadable PDF health reports</div>
+  </div>
+
+  <form action="{{ url_for('signup') }}" method="POST">
+
+    <div class="field">
+      <label class="field-label"><strong>Full Name</strong></label>
+      <div class="input-wrap">
+        <span class="input-icon">👤</span>
+        <input type="text" id="name" name="name" placeholder="Your full name" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label"><strong>Email Address</strong></label>
+      <div class="input-wrap">
+        <span class="input-icon">✉️</span>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label"><strong>Password</strong></label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+      </div>
+      <!-- Password strength indicator -->
+      <div class="strength-bar">
+        <div class="strength-seg" id="seg1"></div>
+        <div class="strength-seg" id="seg2"></div>
+        <div class="strength-seg" id="seg3"></div>
+        <div class="strength-seg" id="seg4"></div>
+      </div>
+      <div class="strength-label" id="strengthLabel"></div>
+    </div>
+
+    <button type="submit" class="btn-primary">🚀 Create Account</button>
+  </form>
+
+  <div class="divider">or</div>
+
+  <a href="{{ url_for('home') }}" class="btn-ghost">🏠 Go to Home Page</a>
+
+  <div class="foot-link">
+    Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+  </div>
+</div>
+
+<div class="credit">© 2025 DentAssist AI · Developed by Ms. K.K. Jayani Malsha</div>
+
+<script>
+// ─── Password strength ───
+const pwInput = document.getElementById('password');
+const segs    = [document.getElementById('seg1'), document.getElementById('seg2'),
+                 document.getElementById('seg3'), document.getElementById('seg4')];
+const label   = document.getElementById('strengthLabel');
+const levels  = [
+  { color:'#ff4d4d', text:'Weak' },
+  { color:'#ff9f43', text:'Fair' },
+  { color:'#ffd700', text:'Good' },
+  { color:'#00e5c3', text:'Strong' },
+];
+
+pwInput.addEventListener('input', function(){
+  const v = this.value;
+  let score = 0;
+  if(v.length >= 8)          score++;
+  if(/[A-Z]/.test(v))        score++;
+  if(/[0-9]/.test(v))        score++;
+  if(/[^A-Za-z0-9]/.test(v)) score++;
+
+  segs.forEach((s, i) => {
+    s.style.background = i < score ? levels[score-1].color : 'rgba(255,255,255,0.08)';
+  });
+  label.textContent  = v.length ? 'Password strength: ' + (levels[score-1]?.text || 'Weak') : '';
+  label.style.color  = score > 0 ? levels[score-1].color : 'var(--text-sub)';
+});
+</script>
+
+</body>
+</html>

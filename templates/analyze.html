@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyze - DentAssist AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mint:       #009e8a;      /* darker mint for light bg contrast */
+  --mint-light: #e6faf7;
+  --mint-mid:   #00c4a7;
+  --bg:         #f2f6fb;      /* page background */
+  --surface:    #ffffff;      /* card surface */
+  --surface2:   #eef4fb;      /* nested card / secondary surface */
+  --text:       #0d1f35;      /* primary text — near black navy */
+  --text-2:     #141414;      /* secondary text — readable dark blue */
+  --text-3:     #141414;      /* tertiary / label text */
+  --border:     #ccdae8;      /* borders */
+  --border-m:   rgba(0,158,138,0.25); /* mint border */
+  --shadow:     0 4px 24px rgba(0,60,100,0.08);
+  --shadow-lg:  0 12px 40px rgba(0,60,100,0.12);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'DM Sans', sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── SUBTLE BG PATTERN ─── */
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image: radial-gradient(circle, rgba(0,158,138,0.06) 1px, transparent 1px);
+  background-size:28px 28px;
+  pointer-events:none; z-index:0;
+}
+
+/* ─── LIGHT AURORA ─── */
+.aurora { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.aurora span { position:absolute; border-radius:50%; filter:blur(100px); opacity:0.22; animation:drift 18s ease-in-out infinite alternate; }
+.aurora span:nth-child(1){ width:600px;height:600px;background:#a8ede5;top:-150px;left:-100px;animation-duration:20s; }
+.aurora span:nth-child(2){ width:500px;height:500px;background:#c5d3ff;top:40%;right:-150px;animation-duration:25s;animation-delay:-8s; }
+.aurora span:nth-child(3){ width:400px;height:400px;background:#b2ede7;bottom:-100px;left:30%;animation-duration:22s;animation-delay:-4s; }
+@keyframes drift { 0%{transform:translate(0,0) scale(1);} 100%{transform:translate(60px,40px) scale(1.1);} }
+
+/* ─── HEADER ─── */
+header {
+  position:sticky; top:0; z-index:200;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:18px 48px;
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  box-shadow:0 2px 16px rgba(0,60,100,0.07);
+}
+.logo {
+  font-family:'Syne', sans-serif; font-weight:700; font-size:22px;
+  color:var(--text); display:flex; align-items:center; gap:10px; text-decoration:none;
+}
+.logo-icon {
+  width:36px; height:36px;
+  background:linear-gradient(135deg,var(--mint-mid),#5b6cf8);
+  border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-size:18px; box-shadow:0 4px 14px rgba(0,158,138,0.28);
+}
+nav { display:flex; align-items:center; gap:6px; }
+nav a {
+  font-family:'DM Sans', sans-serif; font-weight:500; font-size:14px;
+  color:var(--text-2); text-decoration:none; padding:8px 16px;
+  border-radius:8px; transition:all 0.25s; letter-spacing:0.02em;
+}
+nav a:hover { color:var(--mint); background:rgba(0,158,138,0.08); }
+nav a.active { color:var(--mint); font-weight:600; }
+.nav-cta {
+  background:linear-gradient(135deg,var(--mint-mid),#009e8a) !important;
+  color:#fff !important; font-weight:700 !important;
+  padding:9px 20px !important; border-radius:10px !important;
+  box-shadow:0 4px 16px rgba(0,158,138,0.22);
+}
+.nav-cta:hover { transform:translateY(-1px); box-shadow:0 6px 22px rgba(0,158,138,0.35) !important; }
+.nav-logout { color:#c0392b !important; }
+.nav-logout:hover { background:rgba(192,57,43,0.07) !important; }
+
+/* ─── PAGE WRAP ─── */
+.page-wrap {
+  position:relative; z-index:10;
+  max-width:900px; margin:0 auto;
+  padding:60px 24px 100px;
+}
+
+/* ─── PAGE HEADER ─── */
+.page-header { text-align:center; margin-bottom:48px; }
+.page-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(0,158,138,0.1); border:1px solid rgba(0,158,138,0.28);
+  border-radius:100px; padding:7px 16px;
+  font-size:13px; font-weight:600; color:var(--mint); margin-bottom:20px; letter-spacing:0.04em;
+}
+.page-badge span { width:6px;height:6px;background:var(--mint);border-radius:50%;animation:pulse-dot 2s infinite; }
+@keyframes pulse-dot { 0%,100%{box-shadow:0 0 0 0 rgba(0,158,138,0.5);} 50%{box-shadow:0 0 0 6px rgba(0,158,138,0);} }
+
+.page-header h1 {
+  font-family:'Syne', sans-serif; font-size:clamp(30px,4vw,46px);
+  font-weight:700; line-height:1.1; letter-spacing:-0.02em;
+  color:var(--text); margin-bottom:12px;
+}
+.page-header h1 em {
+  font-style:normal;
+  background:linear-gradient(90deg,var(--mint),#5b6cf8);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.page-header p { color:var(--text-2); font-size:16px; max-width:520px; margin:0 auto; line-height:1.7; }
+
+/* ─── CARD ─── */
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px; padding:32px;
+  box-shadow:var(--shadow);
+  margin-bottom:24px;
+  position:relative; overflow:hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--mint-mid),#5b6cf8);
+  border-radius:20px 20px 0 0;
+}
+
+.card-title {
+  font-family:'Syne', sans-serif; font-size:18px; font-weight:700;
+  color:var(--text); margin-bottom:22px;
+  display:flex; align-items:center; gap:10px;
+}
+.title-icon {
+  width:36px; height:36px;
+  background:linear-gradient(135deg,rgba(0,158,138,0.12),rgba(91,108,248,0.1));
+  border:1px solid rgba(0,158,138,0.2); border-radius:10px;
+  display:flex; align-items:center; justify-content:center; font-size:17px;
+}
+
+/* ─── FORM LABELS ─── */
+.field-label {
+  display:block; margin-bottom:10px;
+  color:var(--text-2); font-weight:600; font-size:14px; letter-spacing:0.02em;
+}
+.field-label strong { color:var(--text); }
+
+/* ─── TEXTAREA ─── */
+textarea {
+  width:100%; padding:16px;
+  background:#fff;
+  border:1.5px solid var(--border);
+  border-radius:12px; color:var(--text);
+  font-family:'DM Sans', sans-serif; font-size:15px;
+  resize:vertical; min-height:130px;
+  transition:border-color 0.25s, box-shadow 0.25s;
+  outline:none;
+}
+textarea::placeholder { color:var(--text-3); }
+textarea:focus { border-color:var(--mint-mid); box-shadow:0 0 0 3px rgba(0,196,167,0.14); }
+
+/* ─── DROP ZONE ─── */
+.drop-zone {
+  border:2px dashed rgba(0,158,138,0.3);
+  border-radius:14px; padding:36px 20px;
+  text-align:center; cursor:pointer;
+  transition:all 0.3s;
+  background:rgba(0,158,138,0.03);
+  position:relative;
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color:var(--mint); background:rgba(0,158,138,0.07);
+  box-shadow:0 0 0 4px rgba(0,158,138,0.08);
+}
+.drop-zone input[type="file"] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.drop-icon { font-size:36px; margin-bottom:10px; }
+.drop-title { font-family:'Syne', sans-serif; font-weight:700; color:var(--text); font-size:16px; margin-bottom:6px; }
+.drop-sub { font-size:13px; color:var(--text-2); }
+.drop-tag {
+  display:inline-block; margin-top:14px;
+  background:rgba(0,158,138,0.1); border-radius:6px;
+  padding:4px 12px; font-size:11px; font-weight:700;
+  color:var(--mint); letter-spacing:0.05em;
+}
+
+/* ─── IMAGE PREVIEWS ─── */
+#imagePreviewContainer { display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+#imagePreviewContainer img {
+  width:100px; height:100px; border-radius:12px; object-fit:cover;
+  border:2px solid var(--border);
+  box-shadow:var(--shadow); transition:0.3s;
+}
+#imagePreviewContainer img:hover { border-color:var(--mint); transform:scale(1.05); }
+
+/* ─── BUTTONS ─── */
+.btn-row { display:flex; gap:14px; align-items:center; margin-top:24px; flex-wrap:wrap; }
+
+.btn-predict {
+  display:inline-flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg,var(--mint-mid),#009e8a);
+  color:#fff;
+  font-family:'Syne', sans-serif; font-weight:700; font-size:15px;
+  padding:14px 32px; border-radius:12px; border:none; cursor:pointer;
+  box-shadow:0 6px 22px rgba(0,158,138,0.28);
+  transition:all 0.3s;
+}
+.btn-predict:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,158,138,0.38); }
+.btn-predict:disabled { opacity:0.55; cursor:not-allowed; transform:none; }
+
+.btn-clear {
+  display:inline-flex; align-items:center; gap:8px;
+  background:transparent; color:var(--text-2);
+  font-family:'Syne', sans-serif; font-weight:600; font-size:14px;
+  padding:13px 24px; border-radius:12px;
+  border:1.5px solid var(--border);
+  cursor:pointer; transition:all 0.3s;
+}
+.btn-clear:hover { color:var(--text); border-color:var(--text-2); background:var(--surface2); }
+
+#loading { display:none; align-items:center; gap:10px; color:var(--mint); font-weight:600; font-size:14px; }
+.spin { animation:spin 1s linear infinite; display:inline-block; }
+@keyframes spin { to{ transform:rotate(360deg); } }
+
+/* ─── INSTRUCTIONS ─── */
+.instructions {
+  background:var(--mint-light); border:1px solid rgba(0,158,138,0.2);
+  border-radius:14px; padding:20px 24px; margin-top:24px;
+}
+.instructions h4 {
+  font-family:'Syne', sans-serif; font-size:13px; font-weight:700;
+  color:var(--mint); margin-bottom:14px; letter-spacing:0.08em; text-transform:uppercase;
+}
+.instructions ol { padding-left:0; list-style:none; display:flex; flex-direction:column; gap:9px; }
+.instructions li { font-size:14px; color:var(--text-2); display:flex; align-items:flex-start; gap:10px; line-height:1.5; }
+.instructions li strong { color:var(--text); }
+.step-badge {
+  width:24px; height:24px; min-width:24px;
+  background:var(--mint); border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:#fff; margin-top:1px;
+}
+
+/* ─── RESULTS ─── */
+#result { display:none; }
+#result .card { animation:slideUp 0.5s ease; }
+@keyframes slideUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+
+/* Result pills */
+.result-pills { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:24px; }
+.result-pill {
+  flex:1; min-width:160px;
+  background:linear-gradient(135deg,rgba(0,158,138,0.08),rgba(91,108,248,0.05));
+  border:1.5px solid rgba(0,158,138,0.22);
+  border-radius:14px; padding:16px 18px;
+}
+.pill-label { font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-3); margin-bottom:6px; }
+.pill-val { font-family:'Syne', sans-serif; font-size:20px; font-weight:700; color:var(--mint); }
+
+/* Explain cards */
+.explain-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.explain-card {
+  background:var(--surface2); border:1.5px solid var(--border);
+  border-radius:14px; padding:18px;
+}
+.explain-card h5 {
+  font-family:'Syne', sans-serif; font-size:12px; font-weight:700;
+  color:var(--mint); text-transform:uppercase; letter-spacing:0.09em; margin-bottom:10px;
+}
+.explain-card p { font-size:14px; color:var(--text-2); line-height:1.7; }
+
+/* Keyword chips */
+.keyword-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.chip {
+  background:rgba(0,158,138,0.1); border:1px solid rgba(0,158,138,0.25);
+  border-radius:100px; padding:5px 14px;
+  font-size:12px; font-weight:700; color:var(--mint);
+}
+
+/* Confidence */
+.conf-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+.conf-block { background:var(--surface2); border:1.5px solid var(--border); border-radius:14px; padding:16px; }
+.conf-block h5 {
+  font-family:'Syne', sans-serif; font-size:12px; font-weight:700;
+  color:var(--mint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:12px;
+}
+.conf-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:7px 0; border-bottom:1px solid var(--border); font-size:13px;
+}
+.conf-row:last-of-type { border-bottom:none; }
+.conf-row span:first-child { color:var(--text-2); font-weight:500; }
+.conf-row span:last-child { color:var(--text); font-weight:700; font-family:'Syne', sans-serif; }
+.conf-bar { background:var(--border); border-radius:100px; height:5px; margin-top:5px; overflow:hidden; }
+.conf-bar-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--mint-mid),#5b6cf8); transition:width 1s ease; }
+
+/* Heatmap */
+#heatmapContainer { display:flex; flex-wrap:wrap; gap:14px; margin-top:8px; }
+#heatmapContainer img {
+  width:180px; height:180px; border-radius:14px; object-fit:cover;
+  border:2px solid var(--border); box-shadow:var(--shadow); transition:0.3s;
+}
+#heatmapContainer img:hover { border-color:var(--mint); transform:scale(1.04); }
+
+/* Download */
+.btn-download {
+  display:inline-flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg,#5b6cf8,#764ba2);
+  color:#fff; font-family:'Syne', sans-serif; font-weight:700; font-size:15px;
+  padding:14px 30px; border-radius:12px; border:none; cursor:pointer;
+  box-shadow:0 8px 24px rgba(91,108,248,0.22); transition:all 0.3s;
+}
+.btn-download:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(91,108,248,0.35); }
+
+/* ─── FOOTER ─── */
+footer {
+  position:relative; z-index:10;
+  border-top:1px solid var(--border);
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(20px);
+}
+.footer-inner {
+  max-width:1100px; margin:0 auto;
+  padding:48px 48px 32px;
+  display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:40px;
+}
+.footer-brand p { font-size:14px; color:var(--text-2); line-height:1.7; max-width:280px; margin-top:12px; }
+.footer-col h5 {
+  font-family:'Syne', sans-serif; font-size:12px; font-weight:700;
+  color:var(--text); letter-spacing:0.09em; text-transform:uppercase; margin-bottom:16px;
+}
+.footer-col a {
+  display:block; font-size:14px; color:var(--text-2);
+  text-decoration:none; margin-bottom:10px; transition:color 0.2s;
+}
+.footer-col a:hover { color:var(--mint); }
+.footer-bottom {
+  max-width:1100px; margin:0 auto; padding:18px 48px;
+  border-top:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+}
+.footer-bottom p { font-size:13px; color:var(--text-3); }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:700px){
+  header{ padding:14px 20px; }
+  .explain-grid, .conf-grid{ grid-template-columns:1fr; }
+  .result-pills .result-pill{ min-width:120px; }
+  .footer-inner{ grid-template-columns:1fr 1fr; gap:24px; }
+  .footer-bottom{ padding:16px 20px; }
+  .page-wrap{ padding:40px 16px 80px; }
+}
+@media(max-width:480px){
+  .footer-inner{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <a href="{{ url_for('home') }}" class="logo">
+    <div class="logo-icon">🦷</div>
+    DentAssist <span style="color:var(--mint)">AI</span>
+  </a>
+  <nav>
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('analyze') }}" class="nav-cta">Analyze</a>
+    <a href="{{ url_for('feedback_page') }}">Feedback</a>
+    <a href="{{ url_for('login') }}" class="nav-logout">Logout</a>
+    <a href="/profile">My Profile</a>
+  </nav>
+</header>
+
+<!-- ─── MAIN ─── -->
+<div class="page-wrap">
+
+  <div class="page-header">
+    <div class="page-badge"><span></span> CNN · BERT · Grad-CAM Powered</div>
+    <h1>🦷 Dental <em>Health Check</em></h1>
+    <p>Describe your symptoms and upload an intraoral image. Our multimodal AI will analyze and return a full explainable diagnosis.</p>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card">
+    <div class="card-title">
+      <div class="title-icon">📋</div> Patient Input
+    </div>
+
+    <form id="predictForm" enctype="multipart/form-data">
+
+      <label class="field-label"><strong>📝 Describe Your Symptoms</strong></label>
+      <textarea name="text" required placeholder="e.g. Sharp pain in upper left molar, sensitivity to cold, slight swelling near gum line..."></textarea>
+
+      <label class="field-label" style="margin-top:18px;"><strong>🖼️ Upload Intraoral Image(s)</strong> <span style="font-weight:400;color:var(--text-3);">(max 3)</span></label>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" name="images" id="imageInput" accept="image/*" multiple required>
+        <div class="drop-icon">📁</div>
+        <div class="drop-title">Drag & drop or click to browse</div>
+        <div class="drop-sub">Clear intraoral images give the best results</div>
+        <span class="drop-tag">JPG · PNG · up to 3 images</span>
+      </div>
+      <div id="imagePreviewContainer"></div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn-predict">🔍 Predict</button>
+        <button type="button" id="clearBtn" class="btn-clear">🗑 Clear</button>
+        <div id="loading">
+          <span class="spin">⟳</span> Analyzing… please wait
+        </div>
+      </div>
+    </form>
+
+    <div class="instructions">
+      <h4>📌 How to Get Best Results</h4>
+      <ol>
+        <li><div class="step-badge">1</div> Describe your symptoms clearly and in detail.</li>
+        <li><div class="step-badge">2</div> Upload clear, well-lit intraoral images.</li>
+        <li><div class="step-badge">3</div> Click <strong>"Predict"</strong> to run the AI analysis.</li>
+        <li><div class="step-badge">4</div> View your results, heatmap, and confidence scores below.</li>
+        <li><div class="step-badge">5</div> Click <strong>"Clear"</strong> to reset and start a new analysis.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="result">
+
+    <div class="card">
+      <div class="card-title"><div class="title-icon">🎯</div> Prediction Results</div>
+      <div class="result-pills">
+        <div class="result-pill">
+          <div class="pill-label">Disease</div>
+          <div class="pill-val" id="disease">—</div>
+        </div>
+        <div class="result-pill">
+          <div class="pill-label">Severity</div>
+          <div class="pill-val" id="severity">—</div>
+        </div>
+        <div class="result-pill">
+          <div class="pill-label">Risk Level</div>
+          <div class="pill-val" id="risk">—</div>
+        </div>
+      </div>
+
+      <div class="explain-grid">
+        <div class="explain-card">
+          <h5>📖 Explainable Summary</h5>
+          <p id="summary">—</p>
+        </div>
+        <div class="explain-card">
+          <h5>✅ Suggested Next Steps</h5>
+          <p id="recommendation">—</p>
+        </div>
+        <div class="explain-card">
+          <h5>📈 Possible Progression</h5>
+          <p id="progression">—</p>
+        </div>
+        <div class="explain-card">
+          <h5>🔑 Symptom Keywords</h5>
+          <div class="keyword-chips" id="keywords"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="title-icon">📊</div> Confidence Scores</div>
+      <div class="conf-grid">
+        <div class="conf-block">
+          <h5>Disease</h5>
+          <div id="diseaseConf"></div>
+        </div>
+        <div class="conf-block">
+          <h5>Severity</h5>
+          <div id="severityConf"></div>
+        </div>
+        <div class="conf-block">
+          <h5>Risk</h5>
+          <div id="riskConf"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="title-icon">🔥</div> Visual Highlight — Grad-CAM Heatmap</div>
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;">Regions highlighted by the AI as clinically relevant in your intraoral image.</p>
+      <div id="heatmapContainer"></div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+      <div class="card-title" style="justify-content:center;"><div class="title-icon">📥</div> Download Your Report</div>
+      <p style="font-size:14px;color:var(--text-2);margin-bottom:24px;">Your full analysis — disease, severity, risk, confidence scores, heatmap, and recommendations — compiled into a PDF.</p>
+      <button class="btn-download" id="downloadBtn">📥 Download PDF Report</button>
+    </div>
+           <!-- Inference Time Display -->
+           <p><strong>Inference Time:</strong> <span id="inferenceTime">N/A</span> seconds</p>
+  </div><!-- end #result -->
+</div><!-- end .page-wrap -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="{{ url_for('home') }}" class="logo">
+        <div class="logo-icon">🦷</div>
+        DentAssist <span style="color:var(--mint)">AI</span>
+      </a>
+      <p>Multimodal AI dental diagnosis — combining CNN image analysis, BERT symptom understanding, and Grad-CAM explainability for accessible oral healthcare.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <a href="mailto:jayanikatugampala4@gmail.com">📧 jayanikatugampala4@gmail.com</a>
+      <a href="tel:+94758072622">📞 +94 758 072 622</a>
+      <a href="https://www.linkedin.com/in/jayani-malsha-6a6822266/" target="_blank">🔗 LinkedIn</a>
+      <a href="https://github.com/JayaniMalsha" target="_blank">💻 GitHub</a>
+    </div>
+    <div class="footer-col">
+      <h5>Product</h5>
+      <a href="{{ url_for('home') }}">Home</a>
+      <a href="{{ url_for('analyze') }}">Analyze</a>
+      <a href="{{ url_for('feedback_page') }}">Feedback</a>
+    </div>
+    <div class="footer-col">
+      <h5>Account</h5>
+      <a href="{{ url_for('login') }}">Login / Logout</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 DentAssist AI · Developed by Ms. K.K. Jayani Malsha</p>
+    <p>Not a substitute for professional dental advice.</p>
+  </div>
+</footer>
+
+<script>
+const imageInput = document.getElementById("imageInput");
+const dropZone   = document.getElementById("dropZone");
+
+imageInput.addEventListener("change", e => handleFiles(Array.from(e.target.files)));
+dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
+dropZone.addEventListener("drop", e => {
+  e.preventDefault(); dropZone.classList.remove("drag-over");
+  handleFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/")));
+});
+
+function handleFiles(files){
+  if(files.length > 3){ alert("Maximum 3 images allowed."); imageInput.value=""; return; }
+  const c = document.getElementById("imagePreviewContainer"); c.innerHTML="";
+  files.forEach(file => {
+    const r = new FileReader();
+    r.onload = e => { const img = document.createElement("img"); img.src=e.target.result; img.title=file.name; c.appendChild(img); };
+    r.readAsDataURL(file);
+  });
+}
+
+document.getElementById("predictForm").addEventListener("submit", async function(e){
+  e.preventDefault();
+  const btn = this.querySelector(".btn-predict");
+  const loading = document.getElementById("loading");
+  btn.disabled=true; btn.innerText="Processing…"; loading.style.display="flex";
+
+  const res  = await fetch("/predict", { method:"POST", body:new FormData(this) });
+  const data = await res.json();
+  btn.disabled=false; btn.innerHTML="🔍 Predict"; loading.style.display="none";
+  if(data.error){ alert(data.error); return; }
+
+  const resultEl = document.getElementById("result");
+  resultEl.style.display="block";
+  resultEl.scrollIntoView({ behavior:"smooth", block:"start" });
+
+  // ------------------ RESULTS ------------------
+  document.getElementById("disease").innerText    = data.disease;
+  document.getElementById("severity").innerText   = data.severity;
+  document.getElementById("risk").innerText        = data.risk;
+  document.getElementById("summary").innerText        = data.explainable_summary;
+  document.getElementById("recommendation").innerText = data.suggested_next_steps;
+  document.getElementById("progression").innerText    = data.disease_progression;
+
+  const kwEl = document.getElementById("keywords"); kwEl.innerHTML="";
+  data.symptom_keywords.forEach(kw => {
+    const chip = document.createElement("span"); chip.className="chip"; chip.innerText=kw; kwEl.appendChild(chip);
+  });
+
+  function fillConf(id, scores){
+    const el = document.getElementById(id); el.innerHTML="";
+    for(let key in scores){
+      const pct = (scores[key]*100).toFixed(1);
+      el.innerHTML += `<div class="conf-row"><span>${key}</span><span>${pct}%</span></div>
+        <div class="conf-bar"><div class="conf-bar-fill" style="width:${pct}%"></div></div>`;
+    }
+  }
+  fillConf("diseaseConf",  data.confidence.disease);
+  fillConf("severityConf", data.confidence.severity);
+  fillConf("riskConf",     data.confidence.risk);
+
+  const heatEl = document.getElementById("heatmapContainer"); heatEl.innerHTML="";
+  data.heatmap_paths.forEach(path => {
+    const img = document.createElement("img"); img.src="/"+path+"?t="+Date.now(); heatEl.appendChild(img);
+  });
+
+  document.getElementById("downloadBtn").onclick = () => window.open("/"+data.pdf_report,"_blank");
+
+  // ------------------ PERFORMANCE MONITORING ------------------
+  const perfEl = document.getElementById("inferenceTime");
+  const perfDetailsEl = document.getElementById("perfDetails");
+
+  if(data.perf_times){
+    // Total inference time
+    const totalTime = Object.values(data.perf_times).reduce((a,b) => a+b, 0).toFixed(3);
+    perfEl.innerText = totalTime + " seconds";
+
+    // Step-wise breakdown
+    perfDetailsEl.innerHTML = `
+      Text Embedding: ${data.perf_times.text_embedding_sec.toFixed(3)}s<br>
+      Image Embedding: ${data.perf_times.image_embedding_sec.toFixed(3)}s<br>
+      Fusion Prediction: ${data.perf_times.fusion_prediction_sec.toFixed(3)}s<br>
+      Heatmap Generation: ${data.perf_times.heatmap_generation_sec.toFixed(3)}s<br>
+      Keyword Extraction: ${data.perf_times.keyword_extraction_sec.toFixed(3)}s
+    `;
+  } else {
+    perfEl.innerText = "N/A";
+    perfDetailsEl.innerText = "N/A";
+  }
+
+});
+
+document.getElementById("clearBtn").addEventListener("click", function(){
+  document.getElementById("predictForm").reset();
+  document.getElementById("imagePreviewContainer").innerHTML="";
+  document.getElementById("result").style.display="none";
+  document.getElementById("inferenceTime").innerText = "N/A";
+  document.getElementById("perfDetails").innerText = "N/A";
+  window.scrollTo({ top:0, behavior:"smooth" });
+});
+</script>
+</body>
+</html>
