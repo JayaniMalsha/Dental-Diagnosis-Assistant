@@ -1,5 +1,4 @@
 models/
-instance/
 notebooks/
 __pycache__/
 *.pyc
