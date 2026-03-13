@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DentAssist AI | Prediction Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
 <style>
 :root {
   --mint:      #00c4a7;
   --mint-dim:  #00a991;
   --mint-soft: #e6faf7;
-  --navy:      #ffffff;       /* page bg  → white        */
-  --navy-mid:  #f0f7ff;       /* card bg  → pale blue    */
+  --navy:      #ffffff;
+  --navy-mid:  #f0f7ff;
   --navy-soft: #e4f0fb;
-  --white:     #0d1f35;       /* text     → deep navy    */
-  --text-sub:  #141414;       /* subtext  → mid blue     */
+  --white:     #0d1f35;
+  --text-sub:  #2d4a65;
   --card-bg:   rgba(255,255,255,0.92);
   --glow:      0 0 40px rgba(0,196,167,0.12);
   --border:    rgba(0,196,167,0.18);
@@ -32,17 +32,13 @@ body {
   overflow-x:hidden;
 }
 
-/* ─── SUBTLE DOT PATTERN (replaces noise) ─── */
 body::before {
-  content:'';
-  position:fixed; inset:0;
-  background-image: radial-gradient(circle, rgba(0,196,167,0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
-  pointer-events:none;
-  z-index:0;
+  content:''; position:fixed; inset:0;
+  background-image:radial-gradient(circle, rgba(0,196,167,0.08) 1px, transparent 1px);
+  background-size:28px 28px;
+  pointer-events:none; z-index:0;
 }
 
-/* ─── SOFT LIGHT AURORA ─── */
 .aurora { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
 .aurora span { position:absolute; border-radius:50%; filter:blur(100px); opacity:0.18; animation:drift 18s ease-in-out infinite alternate; }
 .aurora span:nth-child(1){ width:600px;height:600px;background:#b2f0e8;top:-150px;left:-100px;animation-duration:20s; }
@@ -55,162 +51,60 @@ header {
   position:sticky; top:0; z-index:200;
   display:flex; justify-content:space-between; align-items:center;
   padding:18px 48px;
-  background:rgba(255,255,255,0.88);
-  backdrop-filter:blur(20px);
+  background:rgba(255,255,255,0.88); backdrop-filter:blur(20px);
   border-bottom:1px solid rgba(0,196,167,0.15);
   box-shadow:0 2px 20px rgba(0,80,120,0.07);
 }
-
-.logo {
-  font-family:'Syne', sans-serif; font-weight:700; font-size:22px;
-  color:var(--white); display:flex; align-items:center; gap:10px; text-decoration:none;
-}
-.logo-icon {
-  width:36px; height:36px;
-  background:linear-gradient(135deg,var(--mint),#5b6cf8);
-  border-radius:10px; display:flex; align-items:center; justify-content:center;
-  font-size:18px; box-shadow:0 4px 16px rgba(0,196,167,0.3);
-}
-
+.logo { font-family:'Syne', sans-serif; font-weight:700; font-size:22px; color:var(--white); display:flex; align-items:center; gap:10px; text-decoration:none; }
+.logo-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--mint),#5b6cf8); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 4px 16px rgba(0,196,167,0.3); }
 nav { display:flex; align-items:center; gap:6px; }
-nav a {
-  font-family:'DM Sans', sans-serif; font-weight:500; font-size:14px;
-  color:var(--text-sub); text-decoration:none; padding:8px 16px;
-  border-radius:8px; transition:all 0.25s; letter-spacing:0.02em;
-}
+nav a { font-family:'DM Sans', sans-serif; font-weight:500; font-size:14px; color:var(--text-sub); text-decoration:none; padding:8px 16px; border-radius:8px; transition:all 0.25s; letter-spacing:0.02em; }
 nav a:hover { color:var(--mint); background:rgba(0,196,167,0.08); }
-nav a.active { color:var(--mint); }
-
-.nav-cta {
-  background:linear-gradient(135deg,var(--mint),#00a991) !important;
-  color:#fff !important; font-weight:700 !important;
-  padding:9px 20px !important; border-radius:10px !important;
-  box-shadow:0 4px 20px rgba(0,196,167,0.25);
-}
+nav a.active { color:var(--mint); font-weight:600; }
+.nav-cta { background:linear-gradient(135deg,var(--mint),#00a991) !important; color:#fff !important; font-weight:700 !important; padding:9px 20px !important; border-radius:10px !important; box-shadow:0 4px 20px rgba(0,196,167,0.25); }
 .nav-cta:hover { transform:translateY(-1px); box-shadow:0 6px 25px rgba(0,196,167,0.4) !important; }
-
 .nav-logout { color:rgba(200,60,60,0.75) !important; }
 .nav-logout:hover { color:#d94040 !important; background:rgba(200,60,60,0.07) !important; }
 
 /* ─── HERO ─── */
-.hero {
-  position:relative; z-index:10;
-  max-width:1200px; margin:0 auto;
-  padding:110px 48px 80px;
-  display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
-}
-
-.hero-badge {
-  display:inline-flex; align-items:center; gap:8px;
-  background:rgba(0,196,167,0.1);
-  border:1px solid rgba(0,196,167,0.3);
-  border-radius:100px; padding:7px 16px;
-  font-size:13px; font-weight:500; color:var(--mint);
-  margin-bottom:28px; letter-spacing:0.04em;
-}
+.hero { position:relative; z-index:10; max-width:1200px; margin:0 auto; padding:110px 48px 80px; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(0,196,167,0.1); border:1px solid rgba(0,196,167,0.3); border-radius:100px; padding:7px 16px; font-size:13px; font-weight:500; color:var(--mint); margin-bottom:28px; letter-spacing:0.04em; }
 .hero-badge span { width:6px;height:6px;background:var(--mint);border-radius:50%;animation:pulse-dot 2s infinite; }
-@keyframes pulse-dot {
-  0%,100%{ box-shadow:0 0 0 0 rgba(0,196,167,0.5); }
-  50%    { box-shadow:0 0 0 6px rgba(0,196,167,0); }
-}
-
-.hero h1 {
-  font-family:'Syne', sans-serif;
-  font-size:clamp(38px,4.5vw,58px); font-weight:700;
-  line-height:1.1; color:var(--white);
-  margin-bottom:22px; letter-spacing:-0.02em;
-}
-.hero h1 em {
-  font-style:normal;
-  background:linear-gradient(90deg,var(--mint),#5b6cf8);
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-}
+@keyframes pulse-dot { 0%,100%{ box-shadow:0 0 0 0 rgba(0,196,167,0.5); } 50%{ box-shadow:0 0 0 6px rgba(0,196,167,0); } }
+.hero h1 { font-family:'Syne', sans-serif; font-size:clamp(38px,4.5vw,58px); font-weight:700; line-height:1.1; color:var(--white); margin-bottom:22px; letter-spacing:-0.02em; }
+.hero h1 em { font-style:normal; background:linear-gradient(90deg,var(--mint),#5b6cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
 .hero p { font-size:17px; color:var(--text-sub); line-height:1.75; max-width:480px; margin-bottom:38px; }
 .hero-actions { display:flex; gap:14px; flex-wrap:wrap; }
 
-.btn-primary {
-  display:inline-flex; align-items:center; gap:10px;
-  background:linear-gradient(135deg,var(--mint),#00a991);
-  color:#fff; font-family:'Syne', sans-serif; font-weight:700; font-size:15px;
-  padding:15px 30px; border-radius:12px; text-decoration:none;
-  border:none; cursor:pointer;
-  box-shadow:0 8px 30px rgba(0,196,167,0.3);
-  transition:all 0.3s; letter-spacing:0.01em;
-}
+.btn-primary { display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg,var(--mint),#00a991); color:#fff; font-family:'Syne', sans-serif; font-weight:700; font-size:15px; padding:15px 30px; border-radius:12px; text-decoration:none; border:none; cursor:pointer; box-shadow:0 8px 30px rgba(0,196,167,0.3); transition:all 0.3s; letter-spacing:0.01em; }
 .btn-primary:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(0,196,167,0.4); }
 .btn-primary .arrow { transition:transform 0.3s; }
 .btn-primary:hover .arrow { transform:translateX(4px); }
+.btn-ghost { display:inline-flex; align-items:center; gap:10px; background:transparent; color:var(--white); font-family:'Syne', sans-serif; font-weight:600; font-size:15px; padding:14px 28px; border-radius:12px; border:1.5px solid rgba(13,31,53,0.2); text-decoration:none; cursor:pointer; transition:all 0.3s; }
+.btn-ghost:hover { background:rgba(13,31,53,0.05); border-color:rgba(13,31,53,0.38); }
 
-.btn-ghost {
-  display:inline-flex; align-items:center; gap:10px;
-  background:transparent; color:var(--white);
-  font-family:'Syne', sans-serif; font-weight:600; font-size:15px;
-  padding:14px 28px; border-radius:12px;
-  border:1.5px solid rgba(13,31,53,0.18);
-  text-decoration:none; cursor:pointer; transition:all 0.3s;
-}
-.btn-ghost:hover { background:rgba(13,31,53,0.05); border-color:rgba(13,31,53,0.35); }
-
-/* ─── HERO VISUAL / SCAN CARD ─── */
+/* ─── HERO VISUAL ─── */
 .hero-visual { position:relative; display:flex; justify-content:center; }
 .hero-card-wrap { position:relative; width:100%; max-width:420px; }
-.hero-card-wrap::before {
-  content:''; position:absolute; inset:-2px; border-radius:26px;
-  background:linear-gradient(135deg,rgba(0,196,167,0.35),rgba(91,108,248,0.15),transparent);
-  z-index:0;
-}
-
-.scan-card {
-  position:relative; z-index:1;
-  background:var(--card-bg);
-  border:1px solid rgba(0,196,167,0.2);
-  border-radius:24px; padding:28px;
-  backdrop-filter:blur(20px);
-  box-shadow:var(--shadow), 0 30px 80px rgba(0,80,120,0.1);
-}
+.hero-card-wrap::before { content:''; position:absolute; inset:-2px; border-radius:26px; background:linear-gradient(135deg,rgba(0,196,167,0.35),rgba(91,108,248,0.15),transparent); z-index:0; }
+.scan-card { position:relative; z-index:1; background:var(--card-bg); border:1px solid rgba(0,196,167,0.2); border-radius:24px; padding:28px; backdrop-filter:blur(20px); box-shadow:var(--shadow), 0 30px 80px rgba(0,80,120,0.1); }
 .scan-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
 .scan-title { font-family:'Syne', sans-serif; font-weight:600; font-size:15px; color:var(--white); }
-.scan-status { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mint); font-weight:500; }
+.scan-status { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--mint); font-weight:600; }
 .status-dot { width:7px;height:7px;background:var(--mint);border-radius:50%;animation:pulse-dot 2s infinite; }
-
-.scan-image-area {
-  background:rgba(0,196,167,0.04); border:2px dashed rgba(0,196,167,0.25);
-  border-radius:16px; height:180px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
-  margin-bottom:20px; font-size:13px; color:var(--text-sub); transition:0.3s; cursor:pointer;
-}
+.scan-image-area { background:rgba(0,196,167,0.04); border:2px dashed rgba(0,196,167,0.25); border-radius:16px; height:160px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; margin-bottom:20px; font-size:13px; color:var(--text-sub); transition:0.3s; cursor:pointer; }
 .scan-image-area:hover { border-color:rgba(0,196,167,0.55); background:rgba(0,196,167,0.07); }
 .scan-icon { font-size:36px; }
-
 .scan-metrics { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px; }
-.metric {
-  background:rgba(0,196,167,0.07); border:1px solid rgba(0,196,167,0.15);
-  border-radius:12px; padding:12px 10px; text-align:center;
-}
-.metric-val { font-family:'Syne', sans-serif; font-size:20px; font-weight:700; color:var(--mint); display:block; }
+.metric { background:rgba(0,196,167,0.07); border:1px solid rgba(0,196,167,0.15); border-radius:12px; padding:12px 10px; text-align:center; }
+.metric-val { font-family:'Syne', sans-serif; font-size:18px; font-weight:700; color:var(--mint); display:block; }
 .metric-label { font-size:11px; color:var(--text-sub); margin-top:2px; }
-
 .scan-bar-wrap { margin-bottom:8px; }
-.scan-bar-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text-sub); margin-bottom:6px; }
+.scan-bar-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text-sub); margin-bottom:6px; font-weight:500; }
 .scan-bar { background:rgba(0,80,120,0.08); border-radius:100px; height:6px; overflow:hidden; }
-.scan-bar-fill {
-  height:100%; border-radius:100px;
-  background:linear-gradient(90deg,var(--mint),#5b6cf8);
-  animation:fillBar 1.8s ease forwards;
-}
+.scan-bar-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--mint),#5b6cf8); animation:fillBar 1.8s ease forwards; }
 @keyframes fillBar { from{ width:0 } }
-
-/* ─── FLOATING BADGES ─── */
-.floating-badge {
-  position:absolute;
-  background:rgba(255,255,255,0.95);
-  border:1px solid rgba(0,196,167,0.25);
-  border-radius:14px; padding:10px 16px;
-  display:flex; align-items:center; gap:10px;
-  backdrop-filter:blur(16px);
-  box-shadow:0 10px 30px rgba(0,80,120,0.12);
-  font-size:13px; animation:float 4s ease-in-out infinite alternate;
-}
+.floating-badge { position:absolute; background:rgba(255,255,255,0.96); border:1px solid rgba(0,196,167,0.25); border-radius:14px; padding:10px 16px; display:flex; align-items:center; gap:10px; backdrop-filter:blur(16px); box-shadow:0 10px 30px rgba(0,80,120,0.12); font-size:13px; animation:float 4s ease-in-out infinite alternate; }
 .floating-badge:nth-child(2){ animation-delay:-2s; }
 .badge-top { top:-24px; right:-30px; }
 .badge-bot { bottom:-24px; left:-30px; animation-duration:5s; }
@@ -219,338 +113,129 @@ nav a.active { color:var(--mint); }
 .badge-text span { color:var(--text-sub); font-size:11px; }
 @keyframes float { 0%{transform:translateY(0);} 100%{transform:translateY(-8px);} }
 
-/* ─── STATS STRIP ─── */
+/* ─── STATS ─── */
 .stats-strip { position:relative; z-index:10; max-width:1200px; margin:0 auto 80px; padding:0 48px; }
-.stats-inner {
-  background:var(--card-bg); border:1px solid rgba(0,196,167,0.15);
-  border-radius:20px; padding:32px 48px;
-  display:grid; grid-template-columns:repeat(4,1fr); gap:30px;
-  box-shadow:var(--shadow);
-}
+.stats-inner { background:var(--card-bg); border:1px solid rgba(0,196,167,0.15); border-radius:20px; padding:28px 40px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; box-shadow:var(--shadow); }
 .stat { text-align:center; }
-.stat-num {
-  font-family:'Syne', sans-serif; font-size:36px; font-weight:700;
-  background:linear-gradient(90deg,var(--mint),#5b6cf8);
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-  display:block;
-}
-.stat-label { color:var(--text-sub); font-size:14px; margin-top:4px; }
+.stat-num { font-family:'Syne', sans-serif; font-size:30px; font-weight:700; background:linear-gradient(90deg,var(--mint),#5b6cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; display:block; }
+.stat-label { color:var(--text-sub); font-size:13px; margin-top:4px; }
 .stat-divider { width:1px; background:rgba(0,80,120,0.1); }
 
 /* ─── SECTIONS ─── */
-.section { position:relative; z-index:10; max-width:1200px; margin:0 auto 100px; padding:0 48px; }
-.section-eyebrow { font-size:12px; font-weight:600; letter-spacing:0.12em; color:var(--mint); text-transform:uppercase; margin-bottom:12px; }
-.section-title { font-family:'Syne', sans-serif; font-size:clamp(28px,3vw,42px); font-weight:700; line-height:1.15; color:var(--white); margin-bottom:16px; }
-.section-sub { color:var(--text-sub); font-size:16px; max-width:520px; line-height:1.7; margin-bottom:52px; }
+.section { position:relative; z-index:10; max-width:1200px; margin:0 auto 90px; padding:0 48px; }
+.section-eyebrow { font-size:12px; font-weight:700; letter-spacing:0.12em; color:var(--mint); text-transform:uppercase; margin-bottom:10px; }
+.section-title { font-family:'Syne', sans-serif; font-size:clamp(26px,3vw,40px); font-weight:700; line-height:1.15; color:var(--white); margin-bottom:14px; }
+.section-sub { color:var(--text-sub); font-size:16px; max-width:520px; line-height:1.7; margin-bottom:48px; }
 
 /* ─── FEATURE CARDS ─── */
-.features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
-.feat-card {
-  background:var(--card-bg); border:1px solid rgba(0,80,120,0.08);
-  border-radius:20px; padding:32px 28px;
-  position:relative; overflow:hidden;
-  transition:all 0.35s; cursor:default;
-  box-shadow:var(--shadow);
-}
-.feat-card::after {
-  content:''; position:absolute; inset:0;
-  background:radial-gradient(circle at 50% 0%, rgba(0,196,167,0.06) 0%, transparent 70%);
-  opacity:0; transition:opacity 0.35s;
-}
-.feat-card:hover { transform:translateY(-6px); border-color:rgba(0,196,167,0.3); box-shadow:0 20px 50px rgba(0,80,120,0.12); }
+.features-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+.feat-card { background:var(--card-bg); border:1px solid rgba(0,80,120,0.08); border-radius:20px; padding:28px 24px; position:relative; overflow:hidden; transition:all 0.35s; cursor:default; box-shadow:var(--shadow); }
+.feat-card::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 0%, rgba(0,196,167,0.06) 0%, transparent 70%); opacity:0; transition:0.35s; }
+.feat-card:hover { transform:translateY(-6px); border-color:rgba(0,196,167,0.28); box-shadow:0 20px 50px rgba(0,80,120,0.12); }
 .feat-card:hover::after { opacity:1; }
-
-.feat-icon-wrap {
-  width:52px; height:52px;
-  background:linear-gradient(135deg,rgba(0,196,167,0.12),rgba(91,108,248,0.1));
-  border:1px solid rgba(0,196,167,0.2); border-radius:14px;
-  display:flex; align-items:center; justify-content:center; font-size:24px;
-  margin-bottom:22px; transition:0.35s;
-}
-.feat-card:hover .feat-icon-wrap { background:linear-gradient(135deg,rgba(0,196,167,0.2),rgba(91,108,248,0.15)); box-shadow:0 4px 20px rgba(0,196,167,0.2); }
-.feat-card h3 { font-family:'Syne', sans-serif; font-size:18px; font-weight:600; color:var(--white); margin-bottom:10px; }
+.feat-icon-wrap { width:50px; height:50px; background:linear-gradient(135deg,rgba(0,196,167,0.12),rgba(91,108,248,0.1)); border:1px solid rgba(0,196,167,0.2); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:18px; transition:0.35s; }
+.feat-card:hover .feat-icon-wrap { box-shadow:0 4px 20px rgba(0,196,167,0.2); }
+.feat-card h3 { font-family:'Syne', sans-serif; font-size:17px; font-weight:700; color:var(--white); margin-bottom:8px; }
 .feat-card p { font-size:14px; color:var(--text-sub); line-height:1.7; }
-.feat-tag {
-  display:inline-block; margin-top:16px;
-  background:rgba(0,196,167,0.1); border-radius:6px;
-  padding:4px 10px; font-size:11px; font-weight:600; color:var(--mint); letter-spacing:0.05em;
-}
+.feat-tag { display:inline-block; margin-top:14px; background:rgba(0,196,167,0.1); border-radius:6px; padding:3px 10px; font-size:11px; font-weight:700; color:var(--mint); letter-spacing:0.05em; }
 
-/* ─── HOW IT WORKS ─── */
-.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; position:relative; }
-.steps::before {
-  content:''; position:absolute; top:38px; left:15%; right:15%;
-  height:1px; background:linear-gradient(90deg,transparent,rgba(0,196,167,0.4),transparent);
-}
+/* ─── CONDITIONS ─── */
+.conditions-wrap { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; }
+.conditions-intro p { font-size:15px; color:var(--text-sub); line-height:1.8; margin-bottom:20px; }
+.conditions-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(0,196,167,0.1); border:1px solid rgba(0,196,167,0.25); border-radius:10px; padding:10px 16px; font-size:13px; font-weight:600; color:var(--mint); margin-bottom:24px; }
+.disease-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.disease-pill { display:flex; align-items:center; gap:10px; background:var(--card-bg); border:1.5px solid rgba(0,80,120,0.1); border-radius:12px; padding:12px 16px; font-size:14px; font-weight:500; color:var(--white); transition:all 0.25s; box-shadow:var(--shadow); cursor:default; }
+.disease-pill:hover { border-color:rgba(0,196,167,0.35); background:rgba(0,196,167,0.06); color:var(--mint); transform:translateX(4px); }
+.disease-dot { width:8px; height:8px; border-radius:50%; background:var(--mint); flex-shrink:0; box-shadow:0 0 0 3px rgba(0,196,167,0.15); }
+.disease-pill:hover .disease-dot { box-shadow:0 0 0 4px rgba(0,196,167,0.28); }
+
+/* ─── BENEFITS ─── */
+.benefits-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.benefit-card { background:var(--card-bg); border:1px solid rgba(0,80,120,0.08); border-radius:16px; padding:24px 20px; box-shadow:var(--shadow); transition:all 0.3s; position:relative; overflow:hidden; }
+.benefit-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--mint),#5b6cf8); }
+.benefit-card:hover { transform:translateY(-4px); box-shadow:0 14px 40px rgba(0,80,120,0.12); border-color:rgba(0,196,167,0.22); }
+.benefit-icon { font-size:26px; margin-bottom:12px; display:block; }
+.benefit-card h4 { font-family:'Syne', sans-serif; font-size:15px; font-weight:700; color:var(--white); margin-bottom:7px; }
+.benefit-card p { font-size:13px; color:var(--text-sub); line-height:1.65; }
+
+/* ─── STEPS ─── */
+.steps-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:20px; position:relative; }
+.steps-5::before { content:''; position:absolute; top:35px; left:10%; right:10%; height:1.5px; background:linear-gradient(90deg,transparent,rgba(0,196,167,0.4),transparent); }
 .step { text-align:center; }
-.step-num {
-  width:72px; height:72px; background:var(--card-bg);
-  border:2px solid rgba(0,196,167,0.3); border-radius:50%;
-  display:flex; align-items:center; justify-content:center; margin:0 auto 20px;
-  font-family:'Syne', sans-serif; font-size:22px; font-weight:700; color:var(--mint);
-  position:relative; z-index:1; transition:0.3s;
-  box-shadow:var(--shadow);
-}
+.step-num { width:68px; height:68px; background:var(--card-bg); border:2px solid rgba(0,196,167,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-family:'Syne', sans-serif; font-size:20px; font-weight:700; color:var(--mint); position:relative; z-index:1; transition:0.3s; box-shadow:var(--shadow); }
 .step:hover .step-num { border-color:var(--mint); box-shadow:0 0 0 8px rgba(0,196,167,0.1); }
-.step h4 { font-family:'Syne', sans-serif; font-size:17px; color:var(--white); margin-bottom:8px; }
-.step p { font-size:14px; color:var(--text-sub); line-height:1.65; }
+.step h4 { font-family:'Syne', sans-serif; font-size:14px; font-weight:700; color:var(--white); margin-bottom:6px; }
+.step p { font-size:13px; color:var(--text-sub); line-height:1.6; }
 
-/* ─── STEP BADGE (analyze page) ─── */
-.step-badge {
-  width:24px; height:24px; min-width:24px;
-  background:rgba(0,196,167,0.1); border:1px solid rgba(0,196,167,0.25);
-  border-radius:50%; display:flex; align-items:center; justify-content:center;
-  font-size:11px; font-weight:700; color:var(--mint);
-}
+/* ─── PRIVACY BANNER ─── */
+.privacy-banner { background:linear-gradient(135deg,rgba(0,196,167,0.07),rgba(91,108,248,0.05)); border:1.5px solid rgba(0,196,167,0.2); border-radius:22px; padding:48px; position:relative; overflow:hidden; box-shadow:var(--shadow); }
+.privacy-banner::before { content:''; position:absolute; top:-40px; right:-40px; width:200px; height:200px; background:radial-gradient(ellipse,rgba(0,196,167,0.1) 0%,transparent 70%); pointer-events:none; }
+.privacy-inner { display:grid; grid-template-columns:auto 1fr; gap:32px; align-items:start; }
+.privacy-icon-big { width:64px; height:64px; background:linear-gradient(135deg,var(--mint),#5b6cf8); border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:28px; flex-shrink:0; box-shadow:0 8px 24px rgba(0,196,167,0.25); }
+.privacy-content h3 { font-family:'Syne', sans-serif; font-size:22px; font-weight:700; color:var(--white); margin-bottom:10px; }
+.privacy-content > p { font-size:15px; color:var(--text-sub); line-height:1.75; margin-bottom:22px; }
+.privacy-points { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.privacy-point { display:flex; align-items:flex-start; gap:10px; font-size:13px; color:var(--text-sub); line-height:1.55; }
+.privacy-check { width:20px; height:20px; min-width:20px; background:rgba(0,196,167,0.12); border:1px solid rgba(0,196,167,0.3); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--mint); font-weight:700; margin-top:1px; }
 
 /* ─── CTA BANNER ─── */
-.cta-banner { position:relative; z-index:10; max-width:1200px; margin:0 auto 100px; padding:0 48px; }
-.cta-inner {
-  background:linear-gradient(135deg,rgba(0,196,167,0.08),rgba(91,108,248,0.06));
-  border:1px solid rgba(0,196,167,0.2); border-radius:24px; padding:64px 80px;
-  text-align:center; position:relative; overflow:hidden;
-  box-shadow:var(--shadow);
-}
-.cta-inner::before {
-  content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%);
-  width:400px; height:300px;
-  background:radial-gradient(ellipse,rgba(0,196,167,0.1) 0%,transparent 70%);
-  pointer-events:none;
-}
+.cta-banner { position:relative; z-index:10; max-width:1200px; margin:0 auto 90px; padding:0 48px; }
+.cta-inner { background:linear-gradient(135deg,rgba(0,196,167,0.08),rgba(91,108,248,0.06)); border:1px solid rgba(0,196,167,0.2); border-radius:24px; padding:64px 80px; text-align:center; position:relative; overflow:hidden; box-shadow:var(--shadow); }
+.cta-inner::before { content:''; position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:400px; height:300px; background:radial-gradient(ellipse,rgba(0,196,167,0.1) 0%,transparent 70%); pointer-events:none; }
 .cta-inner h2 { font-family:'Syne', sans-serif; font-size:clamp(26px,3vw,40px); font-weight:700; color:var(--white); margin-bottom:16px; }
 .cta-inner p { color:var(--text-sub); font-size:16px; margin-bottom:36px; }
 
-/* ─── PAGE HEADER (analyze/feedback) ─── */
-.page-header { text-align:center; margin-bottom:44px; }
-.page-badge {
-  display:inline-flex; align-items:center; gap:8px;
-  background:rgba(0,196,167,0.1); border:1px solid rgba(0,196,167,0.28);
-  border-radius:100px; padding:7px 16px;
-  font-size:13px; font-weight:500; color:var(--mint); margin-bottom:20px; letter-spacing:0.04em;
-}
-.page-badge span { width:6px;height:6px;background:var(--mint);border-radius:50%;animation:pulse-dot 2s infinite; }
-.page-header h1 { font-family:'Syne', sans-serif; font-size:clamp(28px,4vw,42px); font-weight:700; line-height:1.1; letter-spacing:-0.02em; margin-bottom:12px; }
-.page-header h1 em { font-style:normal; background:linear-gradient(90deg,var(--mint),#5b6cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
-.page-header p { color:var(--text-sub); font-size:16px; line-height:1.7; }
-
-/* ─── CARD (shared) ─── */
-.card {
-  background:var(--card-bg); border:1px solid rgba(0,80,120,0.08);
-  border-radius:20px; padding:32px; box-shadow:var(--shadow);
-  position:relative; overflow:hidden; margin-bottom:24px;
-}
-.card::before {
-  content:''; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg,transparent,rgba(0,196,167,0.35),transparent);
-}
-.card-title { font-family:'Syne', sans-serif; font-size:18px; font-weight:600; color:var(--white); margin-bottom:22px; display:flex; align-items:center; gap:10px; }
-.title-icon {
-  width:36px; height:36px;
-  background:linear-gradient(135deg,rgba(0,196,167,0.12),rgba(91,108,248,0.1));
-  border:1px solid rgba(0,196,167,0.2); border-radius:10px;
-  display:flex; align-items:center; justify-content:center; font-size:17px;
-}
-
-/* ─── FORM ELEMENTS ─── */
-.field-label { display:block; margin-bottom:10px; color:var(--text-sub); font-weight:500; font-size:14px; letter-spacing:0.03em; }
-.field-label strong { color:var(--white); font-weight:600; }
-.field { margin-bottom:22px; }
-
-textarea, input[type="email"], input[type="text"], input[type="password"], select {
-  width:100%; padding:14px 16px;
-  background:#fff; border:1.5px solid rgba(0,80,120,0.14);
-  border-radius:12px; color:var(--white);
-  font-family:'DM Sans', sans-serif; font-size:15px; outline:none;
-  transition:border-color 0.25s, box-shadow 0.25s;
-}
-textarea { resize:vertical; min-height:130px; }
-input::placeholder, textarea::placeholder { color:rgba(74,112,144,0.45); }
-input:focus, textarea:focus, select:focus { border-color:rgba(0,196,167,0.55); box-shadow:0 0 0 3px rgba(0,196,167,0.12); }
-
-/* ─── DROP ZONE ─── */
-.drop-zone {
-  border:2px dashed rgba(0,196,167,0.28); border-radius:14px; padding:36px 20px;
-  text-align:center; cursor:pointer; transition:all 0.3s; background:rgba(0,196,167,0.03);
-  position:relative;
-}
-.drop-zone:hover, .drop-zone.drag-over { border-color:rgba(0,196,167,0.65); background:rgba(0,196,167,0.07); }
-.drop-zone input[type="file"] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.drop-title { font-family:'Syne', sans-serif; font-weight:600; color:var(--white); font-size:16px; margin-bottom:6px; }
-.drop-sub { font-size:13px; color:var(--text-sub); }
-.drop-tag { display:inline-block; margin-top:14px; background:rgba(0,196,167,0.1); border-radius:6px; padding:4px 12px; font-size:11px; font-weight:600; color:var(--mint); letter-spacing:0.05em; }
-
-/* ─── BUTTONS ─── */
-.btn-predict, .btn-submit, .btn-mint {
-  display:inline-flex; align-items:center; justify-content:center; gap:10px;
-  background:linear-gradient(135deg,var(--mint),#00a991);
-  color:#fff; font-family:'Syne', sans-serif; font-weight:700; font-size:15px;
-  padding:14px 30px; border-radius:12px; border:none; cursor:pointer;
-  box-shadow:0 8px 28px rgba(0,196,167,0.25); transition:all 0.3s;
-  text-decoration:none; white-space:nowrap;
-}
-.btn-predict:hover, .btn-submit:hover, .btn-mint:hover { transform:translateY(-2px); box-shadow:0 12px 36px rgba(0,196,167,0.38); }
-.btn-predict:disabled, .btn-submit:disabled { opacity:0.55; cursor:not-allowed; transform:none; }
-.btn-predict { width:auto; }
-.btn-submit { width:100%; }
-
-.btn-clear, .btn-back, .btn-ghost-dark {
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  background:transparent; color:var(--text-sub);
-  font-family:'Syne', sans-serif; font-weight:600; font-size:14px;
-  padding:13px 24px; border-radius:12px;
-  border:1.5px solid rgba(0,80,120,0.15);
-  cursor:pointer; transition:all 0.3s; text-decoration:none;
-}
-.btn-clear:hover, .btn-back:hover, .btn-ghost-dark:hover { color:var(--white); border-color:rgba(0,80,120,0.38); background:rgba(0,80,120,0.05); }
-.btn-clear { font-size:14px; }
-.btn-back { width:100%; margin-top:12px; }
-
-.btn-download {
-  display:inline-flex; align-items:center; justify-content:center; gap:10px;
-  background:linear-gradient(135deg,#5b6cf8,#764ba2);
-  color:#fff; font-family:'Syne', sans-serif; font-weight:700; font-size:15px;
-  padding:14px 30px; border-radius:12px; border:none; cursor:pointer;
-  box-shadow:0 8px 25px rgba(91,108,248,0.2); transition:all 0.3s;
-}
-.btn-download:hover { transform:translateY(-2px); box-shadow:0 12px 35px rgba(91,108,248,0.32); }
-
-/* ─── RESULT PILLS ─── */
-.result-pill { flex:1; min-width:160px; background:rgba(0,196,167,0.07); border:1px solid rgba(0,196,167,0.18); border-radius:14px; padding:16px 18px; }
-.pill-label { font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-sub); margin-bottom:6px; }
-.pill-val { font-family:'Syne', sans-serif; font-size:20px; font-weight:700; color:var(--mint); }
-
-/* ─── EXPLAIN CARDS ─── */
-.explain-card { background:#f0f7ff; border:1.5px solid rgba(0,80,120,0.08); border-radius:14px; padding:18px; }
-.explain-card h5 { font-family:'Syne', sans-serif; font-size:13px; font-weight:600; color:var(--mint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; }
-.explain-card p { font-size:14px; color:var(--text-sub); line-height:1.7; }
-
-/* ─── KEYWORDS ─── */
-.chip { background:rgba(0,196,167,0.1); border:1px solid rgba(0,196,167,0.22); border-radius:100px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--mint); }
-
-/* ─── CONFIDENCE BARS ─── */
-.conf-block h5 { font-family:'Syne', sans-serif; font-size:12px; font-weight:600; color:var(--mint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; }
-.conf-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(0,80,120,0.07); font-size:13px; }
-.conf-row:last-child { border-bottom:none; }
-.conf-row span:first-child { color:var(--text-sub); }
-.conf-row span:last-child { color:var(--white); font-weight:600; font-family:'Syne', sans-serif; }
-.conf-bar { background:rgba(0,80,120,0.08); border-radius:100px; height:4px; margin-top:4px; overflow:hidden; }
-.conf-bar-fill { height:100%; border-radius:100px; background:linear-gradient(90deg,var(--mint),#5b6cf8); transition:width 1s ease; }
-
-/* ─── INSTRUCTIONS ─── */
-.instructions { background:rgba(0,196,167,0.05); border:1px solid rgba(0,196,167,0.15); border-radius:14px; padding:20px 24px; margin-top:24px; }
-.instructions h4 { font-family:'Syne', sans-serif; font-size:14px; font-weight:600; color:var(--mint); margin-bottom:14px; letter-spacing:0.06em; text-transform:uppercase; }
-.instructions li { font-size:14px; color:var(--text-sub); display:flex; align-items:center; gap:10px; }
-
-/* ─── FEEDBACK TYPE PILLS ─── */
-.type-pill { flex:1; min-width:100px; padding:12px 10px; border-radius:12px; border:1.5px solid rgba(0,80,120,0.12); background:#fff; color:var(--text-sub); font-family:'DM Sans', sans-serif; font-size:14px; font-weight:500; cursor:pointer; text-align:center; transition:all 0.25s; user-select:none; }
-.type-pill:hover { border-color:rgba(0,196,167,0.35); color:var(--white); background:rgba(0,196,167,0.05); }
-.type-pill.selected { border-color:var(--mint); background:rgba(0,196,167,0.1); color:var(--mint); box-shadow:0 0 0 3px rgba(0,196,167,0.1); }
-
-/* ─── FILE DROP ─── */
-.file-drop { border:2px dashed rgba(0,196,167,0.25); border-radius:12px; padding:24px; text-align:center; cursor:pointer; transition:all 0.3s; background:rgba(0,196,167,0.03); position:relative; }
-.file-drop:hover { border-color:rgba(0,196,167,0.55); background:rgba(0,196,167,0.07); }
-.file-drop input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
-.file-drop p { font-size:14px; color:var(--text-sub); }
-.file-name { margin-top:8px; font-size:13px; color:var(--mint); font-weight:500; display:none; }
-
-/* ─── MSG BOX ─── */
-.msg-box { display:none; margin-top:20px; border-radius:12px; padding:16px 20px; font-size:14px; font-weight:500; text-align:center; }
-.msg-box.success { background:rgba(0,196,167,0.08); border:1px solid rgba(0,196,167,0.28); color:var(--mint); }
-.msg-box.error   { background:rgba(200,60,60,0.07); border:1px solid rgba(200,60,60,0.2); color:#c84040; }
-
-/* ─── PROFILE HERO ─── */
-.profile-hero { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:28px; background:var(--card-bg); border:1px solid rgba(0,80,120,0.08); border-radius:22px; padding:36px 40px; box-shadow:var(--shadow); margin-bottom:28px; position:relative; overflow:hidden; }
-.profile-hero::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(0,196,167,0.4),transparent); }
-.avatar { width:80px; height:80px; background:linear-gradient(135deg,rgba(0,196,167,0.15),rgba(91,108,248,0.15)); border:2px solid rgba(0,196,167,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:36px; }
-
-/* ─── TABLE ─── */
-thead tr { background:rgba(0,196,167,0.06); border-bottom:1px solid rgba(0,196,167,0.15); }
-th { padding:13px 20px; text-align:left; font-family:'Syne', sans-serif; font-size:11px; font-weight:600; color:var(--mint); text-transform:uppercase; letter-spacing:0.08em; white-space:nowrap; }
-td { padding:14px 20px; font-size:14px; color:var(--text-sub); border-bottom:1px solid rgba(0,80,120,0.06); vertical-align:middle; }
-tbody tr:hover { background:rgba(0,196,167,0.03); }
-tbody tr:last-child td { border-bottom:none; }
-td strong { color:var(--white); font-weight:500; }
-.chip-low  { background:rgba(0,196,167,0.1); color:#00a991; border:1px solid rgba(0,196,167,0.22); }
-.chip-mod  { background:rgba(220,160,0,0.1);  color:#b88a00; border:1px solid rgba(220,160,0,0.2); }
-.chip-high { background:rgba(200,60,60,0.08); color:#c84040; border:1px solid rgba(200,60,60,0.18); }
-.dl-link { display:inline-flex; align-items:center; gap:6px; background:rgba(91,108,248,0.08); border:1px solid rgba(91,108,248,0.18); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; color:#5b6cf8; text-decoration:none; transition:0.25s; }
-.dl-link:hover { background:rgba(91,108,248,0.15); }
-
-/* ─── SECTION CARD ─── */
-.section-card { background:var(--card-bg); border:1px solid rgba(0,80,120,0.08); border-radius:20px; box-shadow:var(--shadow); overflow:hidden; }
-.section-card::before { content:''; display:block; height:1px; background:linear-gradient(90deg,transparent,rgba(0,196,167,0.3),transparent); }
-.section-head { display:flex; justify-content:space-between; align-items:center; padding:24px 28px 18px; }
-.section-head h3 { font-family:'Syne', sans-serif; font-size:18px; font-weight:600; color:var(--white); display:flex; align-items:center; gap:10px; }
-.section-icon { width:36px; height:36px; background:linear-gradient(135deg,rgba(0,196,167,0.12),rgba(91,108,248,0.1)); border:1px solid rgba(0,196,167,0.2); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; }
-.badge { background:rgba(0,196,167,0.1); border:1px solid rgba(0,196,167,0.2); border-radius:100px; padding:5px 14px; font-size:12px; font-weight:600; color:var(--mint); letter-spacing:0.05em; }
-
-/* ─── STAT CARDS ─── */
-.stat-card { background:var(--card-bg); border:1px solid rgba(0,80,120,0.08); border-radius:18px; padding:24px 20px; text-align:center; box-shadow:var(--shadow); transition:0.3s; }
-.stat-card:hover { transform:translateY(-4px); border-color:rgba(0,196,167,0.25); box-shadow:0 12px 36px rgba(0,80,120,0.12); }
-
-/* ─── LOGIN / SIGNUP CARD ─── */
-.card.auth { max-width:420px; }
-.input-wrap { position:relative; }
-.input-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:16px; pointer-events:none; opacity:0.4; }
-input[type="text"].padded,
-input[type="email"].padded,
-input[type="password"].padded { padding-left:42px; }
+/* ─── MISSION ─── */
+.mission-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
 
 /* ─── FOOTER ─── */
 footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1); background:rgba(255,255,255,0.8); backdrop-filter:blur(20px); }
 .footer-inner { max-width:1200px; margin:0 auto; padding:50px 48px 36px; display:grid; grid-template-columns:1.6fr 1fr 1fr 1fr; gap:40px; }
-.footer-brand .logo { margin-bottom:14px; display:inline-flex; }
-.footer-brand p { font-size:14px; color:var(--text-sub); line-height:1.7; max-width:280px; }
-.footer-col h5 { font-family:'Syne', sans-serif; font-size:13px; font-weight:600; color:var(--white); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:18px; }
+.footer-brand p { font-size:14px; color:var(--text-sub); line-height:1.7; max-width:280px; margin-top:12px; }
+.footer-col h5 { font-family:'Syne', sans-serif; font-size:12px; font-weight:700; color:var(--white); letter-spacing:0.09em; text-transform:uppercase; margin-bottom:16px; }
 .footer-col a { display:block; font-size:14px; color:var(--text-sub); text-decoration:none; margin-bottom:10px; transition:color 0.2s; }
 .footer-col a:hover { color:var(--mint); }
-.footer-bottom { max-width:1200px; margin:0 auto; padding:20px 48px; border-top:1px solid rgba(0,80,120,0.08); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:rgba(74,112,144,0.6); flex-wrap:wrap; gap:8px; }
+.footer-bottom { max-width:1200px; margin:0 auto; padding:18px 48px; border-top:1px solid rgba(0,80,120,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+.footer-bottom p { font-size:13px; color:rgba(74,112,144,0.7); }
 
 /* ─── SCROLL REVEAL ─── */
-.reveal { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.7s ease, transform 0.7s ease; }
 .reveal.visible { opacity:1; transform:translateY(0); }
 
-/* ─── LOADING SPINNER ─── */
-#loading { display:none; align-items:center; gap:10px; color:var(--mint); font-weight:500; font-size:14px; }
-.spin { animation:spin 1s linear infinite; display:inline-block; }
-@keyframes spin { to{ transform:rotate(360deg); } }
-
-/* ─── DIVIDER ─── */
-.divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:rgba(74,112,144,0.5); font-size:12px; }
-.divider::before, .divider::after { content:''; flex:1; height:1px; background:rgba(0,80,120,0.1); }
-
 /* ─── RESPONSIVE ─── */
-@media(max-width:900px){
+@media(max-width:1000px){
   .hero{ grid-template-columns:1fr; padding:70px 24px 60px; gap:50px; }
   .hero-visual{ display:none; }
   .stats-inner{ grid-template-columns:repeat(2,1fr); padding:24px; }
   .stat-divider{ display:none; }
-  .features-grid{ grid-template-columns:1fr; }
-  .steps{ grid-template-columns:1fr 1fr !important; }
-  .footer-inner{ grid-template-columns:1fr 1fr; gap:30px; }
-  header{ padding:16px 24px; }
+  .features-grid{ grid-template-columns:1fr 1fr; }
+  .conditions-wrap{ grid-template-columns:1fr; }
+  .benefits-grid{ grid-template-columns:1fr 1fr; }
+  .steps-5{ grid-template-columns:repeat(3,1fr); }
+  .mission-grid{ grid-template-columns:1fr; }
+  .privacy-inner{ grid-template-columns:1fr; gap:20px; }
+  .footer-inner{ grid-template-columns:1fr 1fr; gap:28px; }
   .section{ padding:0 24px; }
+  header{ padding:16px 20px; }
   .cta-inner{ padding:48px 24px; }
-  nav a{ padding:7px 10px; font-size:13px; }
-  .profile-hero{ grid-template-columns:1fr; text-align:center; }
-  .section > div[style*="grid-template-columns:1fr 1fr"]{ grid-template-columns:1fr !important; }
+  .privacy-banner{ padding:32px 24px; }
 }
 @media(max-width:600px){
-  .stats-inner{ grid-template-columns:1fr 1fr; }
+  .features-grid{ grid-template-columns:1fr; }
+  .benefits-grid{ grid-template-columns:1fr; }
+  .disease-grid{ grid-template-columns:1fr; }
+  .steps-5{ grid-template-columns:1fr 1fr; }
+  .privacy-points{ grid-template-columns:1fr; }
   .footer-inner{ grid-template-columns:1fr; }
-  .conf-grid{ grid-template-columns:1fr !important; }
-  .explain-grid{ grid-template-columns:1fr !important; }
+  .stats-inner{ grid-template-columns:1fr 1fr; }
 }
 </style>
 </head>
 <body>
 
-<!-- Background aurora -->
-<div class="aurora">
-  <span></span><span></span><span></span>
-</div>
+<div class="aurora"><span></span><span></span><span></span></div>
 
-<!-- ─── HEADER ─── -->
+<!-- HEADER -->
 <header>
   <a href="{{ url_for('home') }}" class="logo">
     <div class="logo-icon">🦷</div>
@@ -566,70 +251,49 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
   </nav>
 </header>
 
-<!-- ─── HERO ─── -->
+<!-- HERO -->
 <section class="hero">
   <div class="hero-content">
-    <div class="hero-badge">
-      <span></span> Multimodal AI · CNN + BERT · Grad-CAM Explainability
-    </div>
+    <div class="hero-badge"><span></span> Multimodal AI · CNN + BERT · Grad-CAM Explainability</div>
     <h1>Your <em>Dental Health,</em><br>Intelligently Analyzed</h1>
     <p>Describe your symptoms and upload intraoral images — our multimodal AI delivers accurate, explainable dental assessments with confidence scores, severity ratings, and downloadable PDF reports.</p>
     <div class="hero-actions">
-      <a href="{{ url_for('analyze') }}" class="btn-primary">
-        🦷 Check My Dental Health <span class="arrow">→</span>
-      </a>
+      <a href="{{ url_for('analyze') }}" class="btn-primary">🦷 Check My Dental Health <span class="arrow">→</span></a>
       <a href="#how-it-works" class="btn-ghost">Learn How It Works</a>
     </div>
   </div>
 
-  <!-- Hero Card Visual -->
   <div class="hero-visual">
     <div class="hero-card-wrap">
-      <!-- Floating badges -->
       <div class="floating-badge badge-top">
         <div class="badge-icon">🔥</div>
-        <div class="badge-text">
-          <b>Grad-CAM Heatmap</b>
-          <span>Visual region highlights</span>
-        </div>
+        <div class="badge-text"><b>Grad-CAM Heatmap</b><span>Visual region highlights</span></div>
       </div>
       <div class="floating-badge badge-bot">
         <div class="badge-icon">📊</div>
-        <div class="badge-text">
-          <b>Confidence Scores</b>
-          <span>Disease · Severity · Risk</span>
-        </div>
+        <div class="badge-text"><b>Confidence Scores</b><span>Disease · Severity · Risk</span></div>
       </div>
-
       <div class="scan-card">
         <div class="scan-header">
           <span class="scan-title">AI Scan Dashboard</span>
           <div class="scan-status"><div class="status-dot"></div> Live Analysis</div>
         </div>
-
-       <textarea 
-    readonly 
-    placeholder="Your text will appear here..." 
-    style="height:5px; resize:none; overflow:hidden;"></textarea>
-
         <div class="scan-image-area">
           <div class="scan-icon">🦷</div>
           <span>Upload intraoral image here</span>
-          <span style="font-size:11px;color:rgba(127,169,201,0.6)">JPG · PNG supported</span>
+          <span style="font-size:11px;">JPG · PNG supported</span>
         </div>
-
         <div class="scan-metrics">
           <div class="metric"><span class="metric-val">CNN</span><div class="metric-label">Image Model</div></div>
           <div class="metric"><span class="metric-val">BERT</span><div class="metric-label">Text Model</div></div>
           <div class="metric"><span class="metric-val">GradCAM</span><div class="metric-label">Explainability</div></div>
         </div>
-
         <div class="scan-bar-wrap">
-          <div class="scan-bar-label"><span>Disease Confidence</span><span style="color:var(--mint)">High — 91%</span></div>
+          <div class="scan-bar-label"><span>Disease Confidence</span><span style="color:var(--mint);font-weight:600;">High — 91%</span></div>
           <div class="scan-bar"><div class="scan-bar-fill" style="width:91%"></div></div>
         </div>
         <div class="scan-bar-wrap" style="margin-top:10px;">
-          <div class="scan-bar-label"><span>Severity Score</span><span style="color:var(--mint)">Moderate — 58%</span></div>
+          <div class="scan-bar-label"><span>Severity Score</span><span style="color:var(--mint);font-weight:600;">Moderate — 58%</span></div>
           <div class="scan-bar"><div class="scan-bar-fill" style="width:58%;animation-delay:0.3s"></div></div>
         </div>
       </div>
@@ -637,52 +301,24 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
   </div>
 </section>
 
-<!-- ─── STATS ─── -->
+<!-- STATS -->
 <div class="stats-strip reveal">
   <div class="stats-inner">
-
-    <div class="stat">
-      <span class="stat-num">CNN</span>
-      <div class="stat-label">Intraoral Image Analysis</div>
-    </div>
-
+    <div class="stat"><span class="stat-num">CNN</span><div class="stat-label">Intraoral Image Analysis</div></div>
     <div class="stat-divider"></div>
-
-    <div class="stat">
-      <span class="stat-num">BERT</span>
-      <div class="stat-label">Symptom Text Understanding</div>
-    </div>
-
+    <div class="stat"><span class="stat-num">BERT</span><div class="stat-label">Symptom Text Understanding</div></div>
     <div class="stat-divider"></div>
-
-    <div class="stat">
-      <span class="stat-num">Fusion</span>
-      <div class="stat-label">Multimodal AI Prediction</div>
-    </div>
-
+    <div class="stat"><span class="stat-num">Grad-CAM</span><div class="stat-label">Visual Explainability</div></div>
     <div class="stat-divider"></div>
-
-    <div class="stat">
-      <span class="stat-num">Grad-CAM</span>
-      <div class="stat-label">Explainable AI Heatmaps</div>
-    </div>
-
-    <div class="stat-divider"></div>
-
-    <div class="stat">
-      <span class="stat-num">PDF</span>
-      <div class="stat-label">Downloadable Diagnosis Report</div>
-    </div>
-
+    <div class="stat"><span class="stat-num">10+</span><div class="stat-label">Dental Conditions Detected</div></div>
   </div>
 </div>
 
-<!-- ─── FEATURES ─── -->
+<!-- FEATURES -->
 <div class="section reveal">
   <div class="section-eyebrow">What we offer</div>
   <h2 class="section-title">Everything you need for<br>smarter oral care</h2>
   <p class="section-sub">Our AI analyzes dental imagery and patient-reported symptoms to surface actionable insights in seconds.</p>
-
   <div class="features-grid">
     <div class="feat-card">
       <div class="feat-icon-wrap">🖼️</div>
@@ -693,43 +329,116 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
     <div class="feat-card">
       <div class="feat-icon-wrap">📊</div>
       <h3>Confidence Scores</h3>
-      <p>Every prediction comes with class-level confidence scores for disease type, severity level, and risk — so you always know how certain the AI is.</p>
+      <p>Every prediction includes class-level confidence scores for disease type, severity, and risk — full transparency in every result.</p>
       <span class="feat-tag">TRANSPARENT</span>
     </div>
     <div class="feat-card">
       <div class="feat-icon-wrap">🔥</div>
-      <h3>Grad-CAM Visual Highlights</h3>
-      <p>Grad-CAM heatmaps overlay directly on your intraoral image, highlighting the exact regions the AI flagged as concerning.</p>
+      <h3>Grad-CAM Heatmaps</h3>
+      <p>Grad-CAM overlays highlight the exact regions in your intraoral image that the AI identified as clinically relevant.</p>
       <span class="feat-tag">EXPLAINABLE AI</span>
     </div>
     <div class="feat-card">
       <div class="feat-icon-wrap">📝</div>
       <h3>Natural-Language Summaries</h3>
-      <p>Receive a plain-English explainable summary, suggested next steps, possible disease progression, and highlighted symptom keywords.</p>
+      <p>Receive a plain-English summary, suggested next steps, possible progression, and highlighted symptom keywords.</p>
       <span class="feat-tag">ACTIONABLE</span>
     </div>
     <div class="feat-card">
       <div class="feat-icon-wrap">⚠️</div>
       <h3>Severity & Risk Assessment</h3>
-      <p>Beyond identifying a condition, DentAssist AI rates its severity and associated risk level to help prioritise your next dental visit.</p>
+      <p>Beyond identifying a condition, DentAssist AI rates severity and risk level to help you prioritise your next dental visit.</p>
       <span class="feat-tag">RISK-AWARE</span>
     </div>
     <div class="feat-card">
       <div class="feat-icon-wrap">📥</div>
       <h3>Interactive PDF Reports</h3>
-      <p>Download a complete PDF report covering diagnosis, confidence scores, heatmap, summary, and recommended steps — ready to share with your dentist.</p>
+      <p>Download a complete PDF covering diagnosis, confidence scores, heatmap, summary, and recommended steps — shareable with your dentist.</p>
       <span class="feat-tag">DOWNLOADABLE</span>
     </div>
   </div>
 </div>
 
-<!-- ─── HOW IT WORKS ─── -->
+<!-- ══════════════════════════════════════
+     SUPPORTED CONDITIONS
+══════════════════════════════════════ -->
+<div class="section reveal" id="conditions">
+  <div class="section-eyebrow">Supported Conditions</div>
+  <h2 class="section-title">Diseases Our AI Can Detect</h2>
+
+  <div class="conditions-wrap">
+    <div class="conditions-intro">
+      <div class="conditions-badge">🔬 10 Dental Conditions Covered</div>
+      <p>DentAssist AI is trained to identify a comprehensive range of common and clinically significant dental conditions from intraoral images combined with patient-reported symptoms.</p>
+      <p style="margin-top:12px;">Each condition is assessed with a predicted label, severity rating, risk level, and an explainable clinical summary — giving you a complete picture of your oral health.</p>
+      <a href="{{ url_for('analyze') }}" class="btn-primary" style="margin-top:28px;display:inline-flex;">
+        🔍 Run Your Analysis <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="disease-grid">
+      <div class="disease-pill"><div class="disease-dot"></div> Dental Caries</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Gingivitis</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Calculus</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Hypodontia</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Malocclusion</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Oral Cancer</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Oral Lichen Planus</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Oral Thrush</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Oral Ulcer</div>
+      <div class="disease-pill"><div class="disease-dot"></div> Tooth Discoloration</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     USER BENEFITS
+══════════════════════════════════════ -->
+<div class="section reveal" id="benefits">
+  <div class="section-eyebrow">User Benefits</div>
+  <h2 class="section-title">Why DentAssist AI Helps You</h2>
+  <p class="section-sub">Our platform empowers users with actionable insights, making dental care easier, faster, and more precise.</p>
+
+  <div class="benefits-grid">
+    <div class="benefit-card">
+      <span class="benefit-icon">📈</span>
+      <h4>Understand Your Oral Health</h4>
+      <p>Get clear confidence scores for every prediction — no guesswork, just transparent AI-driven insights you can act on.</p>
+    </div>
+    <div class="benefit-card">
+      <span class="benefit-icon">🔥</span>
+      <h4>Visualize Problem Areas</h4>
+      <p>Grad-CAM heatmaps highlight exactly where the AI detected issues in your intraoral image, making results easy to understand.</p>
+    </div>
+    <div class="benefit-card">
+      <span class="benefit-icon">📋</span>
+      <h4>Easy-to-Read Summaries</h4>
+      <p>Predicted conditions, severity ratings, and suggested next steps explained in plain English — no medical jargon needed.</p>
+    </div>
+    <div class="benefit-card">
+      <span class="benefit-icon">📥</span>
+      <h4>Downloadable PDF Reports</h4>
+      <p>Save or share your full diagnosis report with your dentist. Complete with heatmap, confidence scores, and clinical summary.</p>
+    </div>
+    <div class="benefit-card">
+      <span class="benefit-icon">⚡</span>
+      <h4>Save Time & Detect Early</h4>
+      <p>Identify potential dental issues before they worsen. Early detection reduces complications and helps avoid unnecessary visits.</p>
+    </div>
+    <div class="benefit-card">
+      <span class="benefit-icon">🔒</span>
+      <h4>Your Privacy Is Protected</h4>
+      <p>Your data is securely stored and used only for analysis purposes. It is never shared without your explicit consent.</p>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
 <div class="section reveal" id="how-it-works">
   <div class="section-eyebrow">How it works</div>
   <h2 class="section-title">Five simple steps to your<br>dental health report</h2>
   <p class="section-sub">From symptom description to downloadable PDF — the full process takes just minutes.</p>
-
-  <div class="steps" style="grid-template-columns:repeat(5,1fr);">
+  <div class="steps-5">
     <div class="step">
       <div class="step-num">01</div>
       <h4>Describe Symptoms</h4>
@@ -758,30 +467,28 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
   </div>
 </div>
 
-<!-- ─── MISSION + TECH + CREDITS ─── -->
+<!-- MISSION + TECH + CREDITS -->
 <div class="section reveal">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;">
-
-    <!-- Mission & Vision -->
-    <div style="display:flex;flex-direction:column;gap:22px;">
-      <div class="feat-card" style="flex:1;">
+  <div class="section-eyebrow">About the Project</div>
+  <h2 class="section-title">Mission, Vision & Technology</h2>
+  <div class="mission-grid">
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div class="feat-card">
         <div class="feat-icon-wrap">🎯</div>
         <h3>Our Mission</h3>
         <p>Make accurate, explainable, and accessible dental diagnosis available to everyone — reducing complications through early detection.</p>
       </div>
-      <div class="feat-card" style="flex:1;">
+      <div class="feat-card">
         <div class="feat-icon-wrap">🔭</div>
         <h3>Our Vision</h3>
         <p>Empower patients and clinicians with AI-driven insights for better oral health outcomes through transparent, trustworthy technology.</p>
       </div>
     </div>
-
-    <!-- Tech Stack + Developer -->
-    <div style="display:flex;flex-direction:column;gap:22px;">
-      <div class="feat-card" style="flex:1;">
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <div class="feat-card">
         <div class="feat-icon-wrap">💻</div>
         <h3>Technology Stack</h3>
-        <p style="margin-bottom:12px;">Built on a modern full-stack architecture combining deep learning and NLP:</p>
+        <p style="margin-bottom:14px;">Built on a modern full-stack architecture combining deep learning and NLP:</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <span class="feat-tag" style="margin-top:0;">Flask · Python</span>
           <span class="feat-tag" style="margin-top:0;">CNN · BERT</span>
@@ -791,17 +498,42 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
           <span class="feat-tag" style="margin-top:0;">PDF Reports</span>
         </div>
       </div>
-      <div class="feat-card" style="flex:1;">
-        <div class="feat-icon-wrap">👨‍💻</div>
-        <h3>About the Project</h3>
+      <div class="feat-card">
+        <div class="feat-icon-wrap">👩‍💻</div>
+        <h3>About the Developer</h3>
         <p>Developed by <strong style="color:var(--white)">Ms. K.K. Jayani Malsha</strong> under the supervision of <strong style="color:var(--white)">Mr. Nishantha J. Chandrasena</strong>. A research project focused on accessible, explainable dental AI.</p>
       </div>
     </div>
-
   </div>
 </div>
 
-<!-- ─── CTA BANNER ─── -->
+<!-- ══════════════════════════════════════
+     PRIVACY & DISCLAIMER
+══════════════════════════════════════ -->
+<div class="section reveal" id="privacy">
+  <div class="section-eyebrow">Privacy & Disclaimer</div>
+  <h2 class="section-title">Important Information</h2>
+
+  <div class="privacy-banner">
+    <div class="privacy-inner">
+      <div class="privacy-icon-big">🔒</div>
+      <div class="privacy-content">
+        <h3>Your Safety & Privacy Matter</h3>
+        <p>DentAssist AI is designed to assist with <strong style="color:var(--white)">preliminary dental assessments</strong> and does not replace professional medical advice. Users should consult a licensed dentist for diagnosis and treatment. All data is securely stored and used solely for analysis purposes. By using this platform, you agree to our privacy policy and terms of service.</p>
+        <div class="privacy-points">
+          <div class="privacy-point"><div class="privacy-check">✓</div> Not a substitute for professional dental advice</div>
+          <div class="privacy-point"><div class="privacy-check">✓</div> Data used solely for analysis purposes</div>
+          <div class="privacy-point"><div class="privacy-check">✓</div> No data shared without your consent</div>
+          <div class="privacy-point"><div class="privacy-check">✓</div> Consult a licensed dentist for treatment</div>
+          <div class="privacy-point"><div class="privacy-check">✓</div> Secure storage of all health records</div>
+          <div class="privacy-point"><div class="privacy-check">✓</div> Governed by our Terms of Service</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA BANNER -->
 <div class="cta-banner reveal">
   <div class="cta-inner">
     <h2>Ready to understand your dental health?</h2>
@@ -812,7 +544,7 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
   </div>
 </div>
 
-<!-- ─── FOOTER ─── -->
+<!-- FOOTER -->
 <footer>
   <div class="footer-inner">
     <div class="footer-brand">
@@ -822,21 +554,19 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
       </a>
       <p>Multimodal AI dental diagnosis — combining CNN image analysis, BERT symptom understanding, and Grad-CAM explainability for accessible oral healthcare.</p>
     </div>
-
-    <!-- ─── Contact Section Added ─── -->
     <div class="footer-col">
       <h5>Contact</h5>
-      <a href="mailto:jayanikatugampala4@gmail.com">📧 Email: jayanikatugampala4@gmail.com</a>
-      <a href="tel:+94758072622">📞 Phone: +94 758 072 622</a>
+      <a href="mailto:innovate.myapps@gmail.com">📧 innovate.myapps@gmail.com</a>
+      <a href="tel:+94758072622">📞 +94 758 072 622</a>
       <a href="https://www.linkedin.com/in/jayani-malsha-6a6822266/" target="_blank">🔗 LinkedIn</a>
       <a href="https://github.com/JayaniMalsha" target="_blank">💻 GitHub</a>
     </div>
-
     <div class="footer-col">
       <h5>Product</h5>
       <a href="{{ url_for('home') }}">Home</a>
       <a href="{{ url_for('analyze') }}">Analyze</a>
       <a href="{{ url_for('feedback_page') }}">Feedback</a>
+      <a href="#conditions">Conditions</a>
     </div>
     <div class="footer-col">
       <h5>Account</h5>
@@ -845,33 +575,23 @@ footer { position:relative; z-index:10; border-top:1px solid rgba(0,80,120,0.1);
       <a href="#">Terms of Use</a>
     </div>
   </div>
-
   <div class="footer-bottom">
-    <p>© 2025 DentAssist AI. Developed by Ms. K.K. Jayani Malsha.</p>
-    <p style="color:rgba(127,169,201,0.5);font-size:12px;">Not a substitute for professional dental advice.</p>
+    <p>© 2025 DentAssist AI · Developed by Ms. K.K. Jayani Malsha</p>
+    <p>Not a substitute for professional dental advice.</p>
   </div>
 </footer>
 
 <script>
-// Scroll reveal
 const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if(e.isIntersecting){ e.target.classList.add('visible'); }
-  });
-}, { threshold: 0.1 });
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
 
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// Stagger feature cards
-document.querySelectorAll('.feat-card').forEach((card, i) => {
-  card.style.transitionDelay = `${i * 0.07}s`;
-  card.classList.add('reveal');
-  observer.observe(card);
-});
-document.querySelectorAll('.step').forEach((step, i) => {
-  step.style.transitionDelay = `${i * 0.12}s`;
-  step.classList.add('reveal');
-  observer.observe(step);
+document.querySelectorAll('.feat-card, .benefit-card, .disease-pill, .step').forEach((el, i) => {
+  el.style.transitionDelay = `${i * 0.06}s`;
+  el.classList.add('reveal');
+  observer.observe(el);
 });
 </script>
 </body>

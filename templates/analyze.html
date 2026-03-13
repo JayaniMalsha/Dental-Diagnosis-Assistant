@@ -516,7 +516,7 @@ footer {
     </div>
     <div class="footer-col">
       <h5>Contact</h5>
-      <a href="mailto:jayanikatugampala4@gmail.com">📧 jayanikatugampala4@gmail.com</a>
+      <a href="mailto:innovate.myapps@gmail.com">📧 innovate.myapps@gmail.com</a>
       <a href="tel:+94758072622">📞 +94 758 072 622</a>
       <a href="https://www.linkedin.com/in/jayani-malsha-6a6822266/" target="_blank">🔗 LinkedIn</a>
       <a href="https://github.com/JayaniMalsha" target="_blank">💻 GitHub</a>
@@ -545,101 +545,132 @@ const imageInput = document.getElementById("imageInput");
 const dropZone   = document.getElementById("dropZone");
 
 imageInput.addEventListener("change", e => handleFiles(Array.from(e.target.files)));
-dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
+dropZone.addEventListener("dragover", e => { 
+    e.preventDefault(); 
+    dropZone.classList.add("drag-over"); 
+});
 dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
 dropZone.addEventListener("drop", e => {
-  e.preventDefault(); dropZone.classList.remove("drag-over");
-  handleFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/")));
+    e.preventDefault(); 
+    dropZone.classList.remove("drag-over");
+    handleFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/")));
 });
 
 function handleFiles(files){
-  if(files.length > 3){ alert("Maximum 3 images allowed."); imageInput.value=""; return; }
-  const c = document.getElementById("imagePreviewContainer"); c.innerHTML="";
-  files.forEach(file => {
-    const r = new FileReader();
-    r.onload = e => { const img = document.createElement("img"); img.src=e.target.result; img.title=file.name; c.appendChild(img); };
-    r.readAsDataURL(file);
-  });
+    if(files.length > 3){ 
+        alert("Maximum 3 images allowed."); 
+        imageInput.value=""; 
+        return; 
+    }
+    const c = document.getElementById("imagePreviewContainer"); 
+    c.innerHTML="";
+    files.forEach(file => {
+        const r = new FileReader();
+        r.onload = e => { 
+            const img = document.createElement("img"); 
+            img.src=e.target.result; 
+            img.title=file.name; 
+            c.appendChild(img); 
+        };
+        r.readAsDataURL(file);
+    });
 }
 
 document.getElementById("predictForm").addEventListener("submit", async function(e){
-  e.preventDefault();
-  const btn = this.querySelector(".btn-predict");
-  const loading = document.getElementById("loading");
-  btn.disabled=true; btn.innerText="Processing…"; loading.style.display="flex";
+    e.preventDefault();
+    const btn = this.querySelector(".btn-predict");
+    const loading = document.getElementById("loading");
+    btn.disabled=true; 
+    btn.innerText="Processing…"; 
+    loading.style.display="flex";
 
-  const res  = await fetch("/predict", { method:"POST", body:new FormData(this) });
-  const data = await res.json();
-  btn.disabled=false; btn.innerHTML="🔍 Predict"; loading.style.display="none";
-  if(data.error){ alert(data.error); return; }
+    const res  = await fetch("/predict", { method:"POST", body:new FormData(this) });
+    const data = await res.json();
+    btn.disabled=false; 
+    btn.innerHTML="🔍 Predict"; 
+    loading.style.display="none";
 
-  const resultEl = document.getElementById("result");
-  resultEl.style.display="block";
-  resultEl.scrollIntoView({ behavior:"smooth", block:"start" });
-
-  // ------------------ RESULTS ------------------
-  document.getElementById("disease").innerText    = data.disease;
-  document.getElementById("severity").innerText   = data.severity;
-  document.getElementById("risk").innerText        = data.risk;
-  document.getElementById("summary").innerText        = data.explainable_summary;
-  document.getElementById("recommendation").innerText = data.suggested_next_steps;
-  document.getElementById("progression").innerText    = data.disease_progression;
-
-  const kwEl = document.getElementById("keywords"); kwEl.innerHTML="";
-  data.symptom_keywords.forEach(kw => {
-    const chip = document.createElement("span"); chip.className="chip"; chip.innerText=kw; kwEl.appendChild(chip);
-  });
-
-  function fillConf(id, scores){
-    const el = document.getElementById(id); el.innerHTML="";
-    for(let key in scores){
-      const pct = (scores[key]*100).toFixed(1);
-      el.innerHTML += `<div class="conf-row"><span>${key}</span><span>${pct}%</span></div>
-        <div class="conf-bar"><div class="conf-bar-fill" style="width:${pct}%"></div></div>`;
+    if(data.error){
+        alert("⚠️ Prediction could not be completed. This may happen if the uploaded image is not a valid dental intraoral image, the symptom description is unclear, or the model confidence is too low. Please upload a clear photo showing teeth and gums with good lighting and provide a brief, specific dental symptom description. Avoid face photos, random objects, blurry images, or very short or non-dental text. If the system cannot confidently identify a dental condition, prediction will not be generated.");
+        return;
     }
-  }
-  fillConf("diseaseConf",  data.confidence.disease);
-  fillConf("severityConf", data.confidence.severity);
-  fillConf("riskConf",     data.confidence.risk);
 
-  const heatEl = document.getElementById("heatmapContainer"); heatEl.innerHTML="";
-  data.heatmap_paths.forEach(path => {
-    const img = document.createElement("img"); img.src="/"+path+"?t="+Date.now(); heatEl.appendChild(img);
-  });
+    const resultEl = document.getElementById("result");
+    resultEl.style.display="block";
+    resultEl.scrollIntoView({ behavior:"smooth", block:"start" });
 
-  document.getElementById("downloadBtn").onclick = () => window.open("/"+data.pdf_report,"_blank");
+    // ------------------ RESULTS ------------------
+    document.getElementById("disease").innerText        = "🦷 " + data.disease;
+    document.getElementById("severity").innerText       = "⚠️ " + data.severity;
+    document.getElementById("risk").innerText           = "📊 " + data.risk;
+    document.getElementById("summary").innerText        = "💡 " + data.explainable_summary;
+    document.getElementById("recommendation").innerText = "✅ " + data.suggested_next_steps;
+    document.getElementById("progression").innerText    = "📈 " + data.disease_progression;
 
-  // ------------------ PERFORMANCE MONITORING ------------------
-  const perfEl = document.getElementById("inferenceTime");
-  const perfDetailsEl = document.getElementById("perfDetails");
+    // Keywords as chips
+    const kwEl = document.getElementById("keywords"); 
+    kwEl.innerHTML="";
+    data.symptom_keywords.forEach(kw => {
+        const chip = document.createElement("span"); 
+        chip.className="chip"; 
+        chip.innerText=kw; 
+        kwEl.appendChild(chip);
+    });
 
-  if(data.perf_times){
-    // Total inference time
-    const totalTime = Object.values(data.perf_times).reduce((a,b) => a+b, 0).toFixed(3);
-    perfEl.innerText = totalTime + " seconds";
+    // Confidence bars
+    function fillConf(id, scores){
+        const el = document.getElementById(id); 
+        el.innerHTML="";
+        for(let key in scores){
+            const pct = (scores[key]*100).toFixed(1);
+            el.innerHTML += `
+            <div class="conf-row"><span>${key}</span><span>${pct}%</span></div>
+            <div class="conf-bar"><div class="conf-bar-fill" style="width:${pct}%"></div></div>`;
+        }
+    }
+    fillConf("diseaseConf",  data.confidence.disease);
+    fillConf("severityConf", data.confidence.severity);
+    fillConf("riskConf",     data.confidence.risk);
 
-    // Step-wise breakdown
-    perfDetailsEl.innerHTML = `
-      Text Embedding: ${data.perf_times.text_embedding_sec.toFixed(3)}s<br>
-      Image Embedding: ${data.perf_times.image_embedding_sec.toFixed(3)}s<br>
-      Fusion Prediction: ${data.perf_times.fusion_prediction_sec.toFixed(3)}s<br>
-      Heatmap Generation: ${data.perf_times.heatmap_generation_sec.toFixed(3)}s<br>
-      Keyword Extraction: ${data.perf_times.keyword_extraction_sec.toFixed(3)}s
-    `;
-  } else {
-    perfEl.innerText = "N/A";
-    perfDetailsEl.innerText = "N/A";
-  }
+    // ------------------ HEATMAPS ------------------
+    const heatEl = document.getElementById("heatmapContainer"); 
+    heatEl.innerHTML="";
+    data.heatmap_paths.forEach(path => {
+        const img = document.createElement("img");
+        img.src = "/" + path + "?v=" + new Date().getTime(); // Force reload
+        img.alt = "Heatmap";
+        heatEl.appendChild(img);
+    });
 
+    document.getElementById("downloadBtn").onclick = () => window.open("/"+data.pdf_report,"_blank");
+
+    // ------------------ PERFORMANCE MONITORING ------------------
+    const perfEl = document.getElementById("inferenceTime");
+    const perfDetailsEl = document.getElementById("perfDetails");
+
+    if(data.perf_times){
+        const totalTime = Object.values(data.perf_times).reduce((a,b) => a+b, 0).toFixed(3);
+        perfEl.innerText = totalTime + " seconds";
+        perfDetailsEl.innerHTML = `
+            Text Embedding: ${data.perf_times.text_embedding_sec.toFixed(3)}s<br>
+            Image Embedding: ${data.perf_times.image_embedding_sec.toFixed(3)}s<br>
+            Fusion Prediction: ${data.perf_times.fusion_prediction_sec.toFixed(3)}s<br>
+            Heatmap Generation: ${data.perf_times.heatmap_generation_sec.toFixed(3)}s<br>
+            Keyword Extraction: ${data.perf_times.keyword_extraction_sec?.toFixed(3) || "0.000"}s
+        `;
+    } else {
+        perfEl.innerText = "N/A";
+        perfDetailsEl.innerText = "N/A";
+    }
 });
 
 document.getElementById("clearBtn").addEventListener("click", function(){
-  document.getElementById("predictForm").reset();
-  document.getElementById("imagePreviewContainer").innerHTML="";
-  document.getElementById("result").style.display="none";
-  document.getElementById("inferenceTime").innerText = "N/A";
-  document.getElementById("perfDetails").innerText = "N/A";
-  window.scrollTo({ top:0, behavior:"smooth" });
+    document.getElementById("predictForm").reset();
+    document.getElementById("imagePreviewContainer").innerHTML="";
+    document.getElementById("result").style.display="none";
+    document.getElementById("inferenceTime").innerText = "N/A";
+    document.getElementById("perfDetails").innerText = "N/A";
+    window.scrollTo({ top:0, behavior:"smooth" });
 });
 </script>
 </body>
