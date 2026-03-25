@@ -48,7 +48,7 @@ DentAssistAI is an advanced web-based diagnostic assistant that combines the pow
 1. **Clone the repository:**
    ```bash
    git clone <repository_url>
-   cd dental-diagnosis-assistant/"New folder (3)"
+   cd dental-diagnosis-assistant
    ```
 
 2. **Create a virtual environment (recommended):**
