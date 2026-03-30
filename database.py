@@ -1,42 +1,61 @@
-from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import Column, Integer, String, Text, Boolean, JSON, DateTime, ForeignKey, create_engine
+from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from datetime import datetime
 
-db = SQLAlchemy()
+Base = declarative_base()
+
+DATABASE_URL = "sqlite:///instance/dental_ai.db" # match existing location if any, wait, it was sqlite:///dental_ai.db which translates to instance/dental_ai.db in Flask usually, but let's just use sqlite:///dental_ai.db (in root) or check where it was.
+
+# Wait, in Flask `sqlite:///dental_ai.db` relative path creates it in `instance/` folder since Flask 2.3+.
+# To keep compatibility with existing data, I will point it to `instance/dental_ai.db`.
+
+engine = create_engine(
+    "sqlite:///instance/dental_ai.db", connect_args={"check_same_thread": False}
+)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 # User table for login system
-class User(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(120), unique=True, nullable=False)
-    password = db.Column(db.String(200), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
+class User(Base):
+    __tablename__ = "user"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(120), unique=True, nullable=False, index=True)
+    password = Column(String(200), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 # Patient case table
-class PatientCase(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
-    patient_text = db.Column(db.Text)
-    image_path = db.Column(db.String(255))
-    predicted_disease = db.Column(db.String(100))
-    severity = db.Column(db.String(50))
-    risk = db.Column(db.String(50))
-    confidence_json = db.Column(db.JSON)
-    keywords = db.Column(db.Text)
-    summary = db.Column(db.Text)
-    recommendations = db.Column(db.Text)
-    progression = db.Column(db.Text)
-    heatmap_path = db.Column(db.String(255))
-    pdf_path = db.Column(db.String(255))
-    image_text_agreement = db.Column(db.Boolean)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
-
+class PatientCase(Base):
+    __tablename__ = "patient_case"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey('user.id'))
+    patient_text = Column(Text)
+    image_path = Column(String(255))
+    predicted_disease = Column(String(100))
+    severity = Column(String(50))
+    risk = Column(String(50))
+    confidence_json = Column(JSON)
+    keywords = Column(Text)
+    summary = Column(Text)
+    recommendations = Column(Text)
+    progression = Column(Text)
+    heatmap_path = Column(String(255))
+    pdf_path = Column(String(255))
+    image_text_agreement = Column(Boolean)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 # ------------------ Feedback model ------------------
-class Feedback(db.Model):
-    id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(120), nullable=False)
-    category = db.Column(db.String(50), nullable=False)
-    rating = db.Column(db.Integer, nullable=False)
-    feedback_text = db.Column(db.Text, nullable=False)
-    screenshot_path = db.Column(db.String(250))
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+class Feedback(Base):
+    __tablename__ = "feedback"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(120), nullable=False)
+    category = Column(String(50), nullable=False)
+    rating = Column(Integer, nullable=False)
+    feedback_text = Column(Text, nullable=False)
+    screenshot_path = Column(String(250))
+    created_at = Column(DateTime, default=datetime.utcnow)

@@ -1,55 +1,87 @@
 # app.py
-
-from flask import Flask, request, jsonify, render_template, redirect, url_for, session
+from fastapi import FastAPI, Request, Form, File, UploadFile, Depends
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
+from starlette.middleware.sessions import SessionMiddleware
+from typing import List, Optional
 from pathlib import Path
 import os
 import time
 
-from flask_mail import Mail, Message
-from database import db, PatientCase, User, Feedback
+from database import engine, Base, get_db, PatientCase, User, Feedback
 from services.predictor import DentalPredictor
 from services.report_generator import generate_pdf_report
-from services.nlp_helper import extract_symptom_keywords
 from dental_symptoms import DENTAL_SYMPTOMS
 
 # ------------------- APP SETUP -------------------
 STATIC_FOLDER = "static"
 os.makedirs(STATIC_FOLDER, exist_ok=True)
 
-app = Flask(__name__, static_folder=STATIC_FOLDER)
-app.secret_key = "secret123"
+Base.metadata.create_all(bind=engine)
 
-# >>> DATABASE CONFIG
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///dental_ai.db"
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-db.init_app(app)
-# <<< DATABASE CONFIG
+app = FastAPI()
+app.add_middleware(SessionMiddleware, secret_key="secret123")
+
+app.mount("/static", StaticFiles(directory=STATIC_FOLDER), name="static")
+
+templates = Jinja2Templates(directory="templates")
+
+# Flask-like flash messages
+def flash(request: Request, message: str, category: str = "info"):
+    if "_messages" not in request.session:
+        request.session["_messages"] = []
+    request.session["_messages"].append({"message": message, "category": category})
+
+def get_flashed_messages(request: Request):
+    messages = request.session.pop("_messages", [])
+    return messages
+
+templates.env.globals['get_flashed_messages'] = get_flashed_messages
 
 # Initialize predictor service
 predictor = DentalPredictor()
 BASE_DIR = Path(__file__).resolve().parent
 
 # ------------------- ROUTES -------------------
-@app.route("/")
-def home():
-    return render_template("index.html")
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request):
+    return templates.TemplateResponse("index.html", {"request": request})
 
-
-@app.route("/predict", methods=["POST"])
-def predict():
+@app.post("/predict")
+async def predict(
+    request: Request,
+    text: str = Form(...),
+    images: List[UploadFile] = File(...),
+    db: Session = Depends(get_db)
+):
     try:
-        text = request.form["text"]
-        images = request.files.getlist("images")
-
-        if not images:
-            return jsonify({"error": "No images uploaded"}), 400
+        # Check uploads
+        if not images or len(images) == 0 or images[0].filename == "":
+            return JSONResponse({"error": "No images uploaded"}, status_code=400)
         if len(images) > 3:
-            return jsonify({"error": "Maximum 3 images allowed"}), 400
+            return JSONResponse({"error": "Maximum 3 images allowed"}, status_code=400)
+
+        # File objects for predictor
+        file_objects = [img.file for img in images]
 
         # ---- PREDICTION ----
-        start_inference = time.time()  # PERF MONITOR: total inference timer
-        result = predictor.predict(text, images)
+        start_inference = time.time()
+        result = predictor.predict(text, file_objects)
         total_inference_time = time.time() - start_inference
+
+        # ---- SAVE ORIGINAL IMAGES FOR FRONTEND ----
+        original_image_paths = []
+        for i, img in enumerate(images):
+            try:
+                from PIL import Image
+                img_obj = Image.open(img.file).convert("RGB")
+                orig_path = os.path.join(STATIC_FOLDER, f"input_{i}.png")
+                img_obj.save(orig_path)
+                original_image_paths.append(orig_path)
+            except:
+                continue
 
         # ---- PDF REPORT ----
         pdf_path = os.path.join(STATIC_FOLDER, "dental_report.pdf")
@@ -58,7 +90,7 @@ def predict():
             disease=result['disease'],
             severity=result['severity'],
             risk=result['risk'],
-            heatmap_path=result['heatmap_paths'][-1],
+            heatmap_path=result['heatmap_paths'][-1] if result['heatmap_paths'] else "",
             confidence=result['confidence'],
             keywords=result['keywords'],
             summary=result['summary'],
@@ -68,148 +100,160 @@ def predict():
 
         # ---- SAVE TO DATABASE ----
         case = PatientCase(
-            user_id=session.get('user_id'),
+            user_id=request.session.get('user_id'),
             patient_text=text,
             image_path=", ".join([img.filename for img in images]),
             predicted_disease=result['disease'],
             severity=result['severity'],
             risk=result['risk'],
             confidence_json=result['confidence'],
-            keywords=", ".join(result['keywords']),
+            keywords=", ".join(result['keywords']) if result['keywords'] else "",
             summary=result['summary'],
             recommendations=result['recommendations'],
             progression=result['progression'],
-            heatmap_path=result['heatmap_paths'][-1],
+            heatmap_path=result['heatmap_paths'][-1] if result['heatmap_paths'] else "",
             pdf_path=pdf_path,
             image_text_agreement=result['agreement']
         )
-        db.session.add(case)
-        db.session.commit()
+        db.add(case)
+        db.commit()
 
-        # ---- RETURN JSON WITH PERF MONITORING ----
-        return jsonify({
+        # ---- RETURN JSON ----
+        return JSONResponse({
             "disease": result['disease'],
             "severity": result['severity'],
             "risk": result['risk'],
             "confidence": result['confidence'],
             "heatmap_paths": result['heatmap_paths'],
+            "original_image_paths": original_image_paths,  # <-- new
             "pdf_report": pdf_path,
             "suggested_next_steps": result['recommendations'],
             "disease_progression": result['progression'],
             "explainable_summary": result['summary'],
             "symptom_keywords": result['keywords'],
             "agreement": result['agreement'],
-            "performance_times": {  # PERF MONITOR
+            "performance_times": {
                 **result.get('perf_times', {}),
                 "total_inference_sec": total_inference_time
             }
         })
 
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 # ------------------- FEEDBACK -------------------
-@app.route("/feedback_page")
-def feedback_page():
-    return render_template("feedback.html")
+@app.get("/feedback_page", response_class=HTMLResponse)
+async def feedback_page(request: Request):
+    return templates.TemplateResponse("feedback.html", {"request": request})
 
-@app.route("/submit_feedback", methods=["POST"])
-def submit_feedback():
+@app.post("/submit_feedback")
+async def submit_feedback(
+    email: str = Form(...),
+    rating: int = Form(...),
+    feedback: str = Form(...),
+    category: str = Form(...),
+    screenshot: Optional[UploadFile] = File(None),
+    db: Session = Depends(get_db)
+):
     try:
-        email = request.form.get("email")
-        rating = request.form.get("rating")
-        feedback_text = request.form.get("feedback")
-        category = request.form.get("category")
-        screenshot_file = request.files.get("screenshot")
-
-        screenshot_path = None
-        if screenshot_file and screenshot_file.filename != "":
-            screenshot_path = os.path.join("static", "feedback_screenshots", screenshot_file.filename)
+        screenshot_path = ""
+        if screenshot and screenshot.filename != "":
+            screenshot_path = os.path.join("static", "feedback_screenshots", screenshot.filename)
             os.makedirs(os.path.dirname(screenshot_path), exist_ok=True)
-            screenshot_file.save(screenshot_path)
+            with open(screenshot_path, "wb") as buffer:
+                buffer.write(screenshot.file.read())
 
         new_feedback = Feedback(
             email=email,
-            rating=int(rating),
-            feedback_text=feedback_text,
+            rating=rating,
+            feedback_text=feedback,
             category=category,
             screenshot_path=screenshot_path
         )
-        db.session.add(new_feedback)
-        db.session.commit()
+        db.add(new_feedback)
+        db.commit()
 
-        return jsonify({"message": "Feedback received successfully"}), 200
-
+        return JSONResponse({"message": "Feedback received successfully"}, status_code=200)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
-
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 # ------------------- USER AUTH -------------------
-@app.route('/signup', methods=['GET','POST'])
-def signup():
-    if request.method == 'POST':
-        email = request.form['email']
-        password = request.form['password']
+@app.get('/signup', response_class=HTMLResponse)
+async def signup_get(request: Request):
+    return templates.TemplateResponse('signup.html', {"request": request})
 
-        if User.query.filter_by(email=email).first():
-            return "User already exists!"
+@app.post('/signup')
+async def signup_post(
+    request: Request,
+    email: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.email == email).first()
+    if user:
+        return HTMLResponse("User already exists!")
 
-        new_user = User(email=email, password=password)
-        db.session.add(new_user)
-        db.session.commit()
-        return redirect('/login')
+    new_user = User(email=email, password=password)
+    db.add(new_user)
+    db.commit()
+    return RedirectResponse(url='/login', status_code=303)
 
-    return render_template('signup.html')
+@app.get('/login', response_class=HTMLResponse)
+async def login_get(request: Request):
+    return templates.TemplateResponse('login.html', {"request": request})
 
+@app.post('/login')
+async def login_post(
+    request: Request,
+    email: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    user = db.query(User).filter(User.email == email, User.password == password).first()
+    if user:
+        request.session['user_id'] = user.id
+        flash(request, "Login Successful! Welcome back.", "success")
+        return RedirectResponse(url='/analyze', status_code=303)
+    else:
+        flash(request, "Invalid email or password. Please try again.", "error")
+        return RedirectResponse(url='/login', status_code=303)
 
-@app.route('/login', methods=['GET','POST'])
-def login():
-    if request.method == 'POST':
-        email = request.form['email']
-        password = request.form['password']
-
-        user = User.query.filter_by(email=email, password=password).first()
-        if user:
-            session['user_id'] = user.id
-            return redirect('/')
-        return "Invalid login"
-
-    return render_template('login.html')
-
-
-@app.route('/logout')
-def logout():
-    session.pop('user_id', None)
-    return redirect('/login')
-
+@app.get('/logout')
+async def logout(request: Request):
+    request.session.pop('user_id', None)
+    return RedirectResponse(url='/login', status_code=303)
 
 # ------------------- PROFILE & HISTORY -------------------
-@app.route('/profile')
-def profile():
-    if 'user_id' not in session:
-        return redirect('/login')
+@app.get('/profile', response_class=HTMLResponse)
+async def profile(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return RedirectResponse(url='/login', status_code=303)
 
-    user = User.query.get(session['user_id'])
-    cases = PatientCase.query.filter_by(user_id=user.id).order_by(PatientCase.created_at.desc()).all()
-    return render_template("profile.html", user=user, cases=cases)
-
-@app.route("/privacy")
-def privacy():
-    return render_template("privacy.html")
-
-@app.route('/analyze')
-def analyze():
-    if 'user_id' not in session:
-        return redirect('/login')
-    return render_template('analyze.html')
-
-
-@app.route("/history")
-def history():
-    cases = PatientCase.query.filter_by(user_id=session.get('user_id'))\
+    user = db.query(User).filter(User.id == user_id).first()
+    cases = db.query(PatientCase).filter(PatientCase.user_id == user_id)\
         .order_by(PatientCase.created_at.desc()).all()
-    return jsonify([{
+    return templates.TemplateResponse("profile.html", {"request": request, "user": user, "cases": cases})
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy(request: Request):
+    return templates.TemplateResponse("privacy.html", {"request": request})
+
+@app.get('/analyze', response_class=HTMLResponse)
+async def analyze(request: Request):
+    if 'user_id' not in request.session:
+        return RedirectResponse(url='/login', status_code=303)
+    return templates.TemplateResponse('analyze.html', {"request": request})
+
+@app.get("/history")
+async def history(request: Request, db: Session = Depends(get_db)):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return JSONResponse([], status_code=401)
+    
+    cases = db.query(PatientCase).filter(PatientCase.user_id == user_id)\
+        .order_by(PatientCase.created_at.desc()).all()
+    return JSONResponse([{
         "id": c.id,
         "disease": c.predicted_disease,
         "severity": c.severity,
@@ -218,9 +262,7 @@ def history():
         "agreement": c.image_text_agreement
     } for c in cases])
 
-
 # ------------------- RUN -------------------
 if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True)
+    import uvicorn
+    uvicorn.run(app, host="127.0.0.1", port=8000)
