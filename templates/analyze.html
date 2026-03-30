@@ -374,7 +374,7 @@ footer {
     <a href="{{ url_for('home') }}">Home</a>
     <a href="{{ url_for('analyze') }}" class="nav-cta">Analyze</a>
     <a href="{{ url_for('feedback_page') }}">Feedback</a>
-    <a href="{{ url_for('login') }}" class="nav-logout">Logout</a>
+    <a href="{{ url_for('login_get') }}" class="nav-logout">Logout</a>
     <a href="/profile">My Profile</a>
   </nav>
 </header>
@@ -488,22 +488,28 @@ footer {
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><div class="title-icon">🔥</div> Visual Highlight — Grad-CAM Heatmap</div>
-      <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;">Regions highlighted by the AI as clinically relevant in your intraoral image.</p>
-      <div id="heatmapContainer"></div>
-    </div>
+<div class="card">
+  <div class="card-title"><div class="title-icon">🔥</div> Visual Highlight — Grad-CAM Heatmap</div>
+  <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;">
+    Regions highlighted by the AI as clinically relevant in your intraoral image.
+  </p>
+  <p style="font-size:14px;color:var(--text-2);margin-bottom:16px;">
+    Colors indicate the importance of each region: <span style="color:red;">red</span> = highly influential, <span style="color:yellow;">yellow</span> = moderately influential, <span style="color:blue;">blue</span> = low influence. Focus on red/yellow areas to understand where the AI detected features related to the predicted dental condition.
+  </p>
+  <div id="heatmapContainer"></div>
+</div>
 
     <div class="card" style="text-align:center;">
       <div class="card-title" style="justify-content:center;"><div class="title-icon">📥</div> Download Your Report</div>
       <p style="font-size:14px;color:var(--text-2);margin-bottom:24px;">Your full analysis — disease, severity, risk, confidence scores, heatmap, and recommendations — compiled into a PDF.</p>
       <button class="btn-download" id="downloadBtn">📥 Download PDF Report</button>
-    </div>
+    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:15px; margin-top:20px; box-shadow:0 2px 6px rgba(0,0,0,0.08);">
            <!-- Inference Time Display -->
-           <p><strong>Inference Time:</strong> <span id="inferenceTime">N/A</span> seconds</p>
-  </div><!-- end #result -->
+           <p style="font-size:18px; font-weight:600; color:#1e293b; margin-bottom:8px;">⏱ Total Inference Time:<span id="inferenceTime" style="color:#2563eb; font-weight:bold;">N/A</span></p>
+                            <div id="perfDetails" style="font-size:14px; line-height:1.6; color:#334155; background:#ffffff; padding:10px; border-radius:6px; border:1px dashed #cbd5e1;">
+    </div>
 </div><!-- end .page-wrap -->
-
+</div> </div></div>
 <!-- FOOTER -->
 <footer>
   <div class="footer-inner">
@@ -529,8 +535,8 @@ footer {
     </div>
     <div class="footer-col">
       <h5>Account</h5>
-      <a href="{{ url_for('login') }}">Login / Logout</a>
-      <a href="#">Privacy Policy</a>
+      <a href="{{ url_for('login_get') }}">Login / Logout</a>
+      <a href="{{ url_for('privacy') }}">Privacy Policy</a>
       <a href="#">Terms of Use</a>
     </div>
   </div>
@@ -632,36 +638,59 @@ document.getElementById("predictForm").addEventListener("submit", async function
     fillConf("severityConf", data.confidence.severity);
     fillConf("riskConf",     data.confidence.risk);
 
-    // ------------------ HEATMAPS ------------------
-    const heatEl = document.getElementById("heatmapContainer"); 
-    heatEl.innerHTML="";
-    data.heatmap_paths.forEach(path => {
-        const img = document.createElement("img");
-        img.src = "/" + path + "?v=" + new Date().getTime(); // Force reload
-        img.alt = "Heatmap";
-        heatEl.appendChild(img);
-    });
+    // ------------------ HEATMAPS ------------------// ------------------ HEATMAPS ------------------
+const heatEl = document.getElementById("heatmapContainer"); 
+heatEl.innerHTML="";
+
+data.original_image_paths.forEach((origPath, i) => {
+    const overlayPath = data.heatmap_paths[i];
+    const wrapper = document.createElement("div");
+    wrapper.style.display = "flex";
+    wrapper.style.gap = "12px";
+    wrapper.style.marginBottom = "16px";
+
+    // Original
+    const origImg = document.createElement("img");
+    origImg.src = "/" + origPath + "?v=" + new Date().getTime();
+    origImg.alt = "Original Image";
+    origImg.style.width = "48%";
+    origImg.style.borderRadius = "8px";
+    origImg.style.border = "1px solid #ddd";
+
+    // Heatmap
+    const heatImg = document.createElement("img");
+    heatImg.src = "/" + overlayPath + "?v=" + new Date().getTime();
+    heatImg.alt = "Heatmap";
+    heatImg.style.width = "48%";
+    heatImg.style.borderRadius = "8px";
+    heatImg.style.border = "1px solid #ddd";
+
+    wrapper.appendChild(origImg);
+    wrapper.appendChild(heatImg);
+    heatEl.appendChild(wrapper);
+});
 
     document.getElementById("downloadBtn").onclick = () => window.open("/"+data.pdf_report,"_blank");
 
     // ------------------ PERFORMANCE MONITORING ------------------
-    const perfEl = document.getElementById("inferenceTime");
-    const perfDetailsEl = document.getElementById("perfDetails");
+          const perfEl = document.getElementById("inferenceTime");
+          const perfDetailsEl = document.getElementById("perfDetails");
+          if(data.performance_times){  
+                   const perf_times = data.performance_times;
+                   const totalTime = perf_times.total_inference_sec.toFixed(3);
+                   perfEl.innerText = totalTime + " seconds";
+                   perfDetailsEl.innerHTML = `
+                             Keyword Extraction: ${perf_times.keyword_extraction_sec.toFixed(3)}s<br>
+                            Text Embedding: ${perf_times.text_embedding_sec.toFixed(3)}s<br>
+                            Image Embedding: ${perf_times.image_embedding_sec.toFixed(3)}s<br>
+                            Fusion Prediction: ${perf_times.fusion_prediction_sec.toFixed(3)}s<br>
+                            Heatmap Generation: ${perf_times.heatmap_generation_sec.toFixed(3)}s<br>
 
-    if(data.perf_times){
-        const totalTime = Object.values(data.perf_times).reduce((a,b) => a+b, 0).toFixed(3);
-        perfEl.innerText = totalTime + " seconds";
-        perfDetailsEl.innerHTML = `
-            Text Embedding: ${data.perf_times.text_embedding_sec.toFixed(3)}s<br>
-            Image Embedding: ${data.perf_times.image_embedding_sec.toFixed(3)}s<br>
-            Fusion Prediction: ${data.perf_times.fusion_prediction_sec.toFixed(3)}s<br>
-            Heatmap Generation: ${data.perf_times.heatmap_generation_sec.toFixed(3)}s<br>
-            Keyword Extraction: ${data.perf_times.keyword_extraction_sec?.toFixed(3) || "0.000"}s
-        `;
-    } else {
-        perfEl.innerText = "N/A";
-        perfDetailsEl.innerText = "N/A";
-    }
+                `;
+            } else {
+                   perfEl.innerText = "N/A";
+                   perfDetailsEl.innerText = "N/A";
+            }
 });
 
 document.getElementById("clearBtn").addEventListener("click", function(){

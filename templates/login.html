@@ -213,8 +213,18 @@ input::placeholder { color:rgba(127,169,201,0.5); } /* slightly brighter placeho
     <h1>Welcome <em>Back</em> 👋</h1>
     <p>Sign in to access your dental health dashboard and analysis tools.</p>
   </div>
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(request) %}
+  {% if messages %}
+    <div class="message-container">
+      {% for category, message in messages %}
+        <div class="message {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
 
-  <form action="{{ url_for('login') }}" method="POST">
+  <form action="{{ url_for('login_post') }}" method="POST">
 
     <div class="field">
       <label class="field-label"><strong>Email Address</strong></label>
@@ -240,7 +250,7 @@ input::placeholder { color:rgba(127,169,201,0.5); } /* slightly brighter placeho
   <a href="{{ url_for('home') }}" class="btn-ghost">🏠 Go to Home Page</a>
 
   <div class="foot-link">
-    New to DentAssist AI? <a href="{{ url_for('signup') }}">Create an account</a>
+    New to DentAssist AI? <a href="{{ url_for('signup_get') }}">Create an account</a>
   </div>
 </div>
 

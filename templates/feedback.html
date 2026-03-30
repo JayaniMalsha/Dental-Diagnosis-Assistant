@@ -345,7 +345,6 @@ footer {
     <a href="{{ url_for('home') }}">Home</a>
     <a href="{{ url_for('analyze') }}">Analyze</a>
     <a href="{{ url_for('feedback_page') }}" class="nav-cta" class="active">Feedback</a>
-    <a href="{{ url_for('login') }}">Login</a>
     <a href="/profile">My Profile</a>
   </nav>
 </header>
@@ -462,7 +461,7 @@ footer {
     </div>
     <div class="footer-col">
       <h5>Account</h5>
-      <a href="{{ url_for('login') }}">Login / Logout</a>
+      <a href="{{ url_for('login_get') }}">Login / Logout</a>
       <a href="#">Privacy Policy</a>
       <a href="#">Terms of Use</a>
     </div>

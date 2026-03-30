@@ -158,6 +158,21 @@ input:focus { border-color:var(--mint); box-shadow:0 0 0 3px rgba(0,229,195,0.2)
 .card-title, .scan-title, .stat-num, .feat-card h3 { color:var(--white); }
 .metric-val, .pill-val, .stat-num, .conf-bar-fill { color:var(--mint); background:linear-gradient(90deg,var(--mint),#5b6cf8); }
 
+.checkbox-wrap {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  gap: 8px;
+  color: var(--text-sub);
+}
+.checkbox-wrap a {
+  color: #00e5c3;
+  text-decoration: none;
+}
+.checkbox-wrap a:hover {
+  text-decoration: underline;
+}
+
 /* ─── RESPONSIVE ─── */
 @media(max-width:900px){ .card{padding:30px 24px;} }
 @media(max-width:600px){ .card{padding:20px 16px;} }
@@ -206,7 +221,7 @@ input:focus { border-color:var(--mint); box-shadow:0 0 0 3px rgba(0,229,195,0.2)
     <div class="benefit-row"><span>📥</span> Downloadable PDF health reports</div>
   </div>
 
-  <form action="{{ url_for('signup') }}" method="POST">
+  <form action="{{ url_for('signup_post') }}" method="POST">
 
     <div class="field">
       <label class="field-label"><strong>Full Name</strong></label>
@@ -239,6 +254,13 @@ input:focus { border-color:var(--mint); box-shadow:0 0 0 3px rgba(0,229,195,0.2)
       </div>
       <div class="strength-label" id="strengthLabel"></div>
     </div>
+<div class="field">
+  <label class="checkbox-wrap">
+    <input type="checkbox" required>
+    I agree to the 
+    <a href="{{ url_for('privacy') }}" target="_blank">Privacy Policy</a>
+  </label>
+</div>
 
     <button type="submit" class="btn-primary">🚀 Create Account</button>
   </form>
@@ -248,7 +270,7 @@ input:focus { border-color:var(--mint); box-shadow:0 0 0 3px rgba(0,229,195,0.2)
   <a href="{{ url_for('home') }}" class="btn-ghost">🏠 Go to Home Page</a>
 
   <div class="foot-link">
-    Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+    Already have an account? <a href="{{ url_for('login_get') }}">Sign in here</a>
   </div>
 </div>
 

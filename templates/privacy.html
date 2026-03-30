@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacy Policy | DentAssist AI</title>
+
 <style>
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -12,85 +13,87 @@ body {
     line-height: 1.6;
     padding: 40px;
 }
-h1, h2, h3 { color: #667eea; margin-bottom: 15px; }
+h1, h2 { color: #667eea; margin-bottom: 15px; }
 p, li { margin-bottom: 12px; }
 ul { padding-left: 20px; }
 a { color: #667eea; text-decoration: none; }
 a:hover { text-decoration: underline; }
-.container { max-width: 900px; margin: auto; }
+
+.container {
+    max-width: 900px;
+    margin: auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+/* Button */
+.btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 20px;
+    background: #667eea;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+}
+.btn:hover {
+    background: #5563d6;
+}
 </style>
 </head>
+
 <body>
-<!-- Sign Up Form Example -->
-<!-- Privacy Policy Modal -->
-<div id="privacyModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; overflow:auto;">
-  <div style="background:#fff; max-width:800px; margin:80px auto; padding:30px; border-radius:10px; position:relative;">
-    <span id="closePrivacy" style="position:absolute; top:15px; right:20px; font-size:22px; cursor:pointer;">&times;</span>
-    <h1 style="color:#667eea;">Privacy Policy</h1>
-    <p>At <strong>DentAssist AI</strong>, your privacy is our priority. This explains how we handle your personal and health data according to HIPAA and GDPR standards.</p>
-    
-    <h2 style="color:#667eea;">1. Data We Collect</h2>
+
+<div class="container">
+    <h1>Privacy Policy</h1>
+
+    <p>
+        At <strong>DentAssist AI</strong>, your privacy is our priority.
+        This policy explains how we collect, use, and protect your personal and health data.
+    </p>
+
+    <h2>1. Data We Collect</h2>
     <ul>
-      <li>Personal info: name, DOB, gender, email or phone.</li>
-      <li>Health info: symptoms described and dental images uploaded.</li>
-      <li>Usage info: interactions with AI predictions and the website.</li>
+        <li>Personal information: name, email, and contact details.</li>
+        <li>Health information: symptoms and dental images.</li>
+        <li>Usage data: interactions with the system.</li>
     </ul>
 
-    <h2 style="color:#667eea;">2. How We Use Your Data</h2>
+    <h2>2. How We Use Your Data</h2>
     <ul>
-      <li>Provide AI-powered dental analysis.</li>
-      <li>Improve AI models and services.</li>
-      <li>Send updates/notifications only if you consent.</li>
+        <li>Provide AI-based dental analysis.</li>
+        <li>Improve system performance.</li>
+        <li>Send updates only with your consent.</li>
     </ul>
 
-    <h2 style="color:#667eea;">3. Data Protection</h2>
+    <h2>3. Data Protection</h2>
     <ul>
-      <li>All sensitive data is encrypted in transit and at rest.</li>
-      <li>Access restricted to authorized personnel.</li>
-      <li>Regular security audits ensure HIPAA/GDPR compliance.</li>
+        <li>Data is encrypted and securely stored.</li>
+        <li>Access is limited to authorized users.</li>
     </ul>
 
-    <h2 style="color:#667eea;">4. User Rights</h2>
+    <h2>4. User Rights</h2>
     <ul>
-      <li>Access, correct, or delete your data.</li>
-      <li>Withdraw consent anytime.</li>
+        <li>You can access, update, or delete your data.</li>
+        <li>You can withdraw consent anytime.</li>
     </ul>
 
-    <h2 style="color:#667eea;">5. HIPAA Compliance</h2>
-    <p>Health data is protected under HIPAA standards for privacy and confidentiality.</p>
+    <h2>5. Medical Disclaimer</h2>
+    <p>
+        This system provides preliminary analysis only and is not a substitute
+        for professional dental advice. Always consult a qualified dentist.
+    </p>
 
-    <h2 style="color:#667eea;">6. Contact</h2>
+    <h2>6. Contact</h2>
     <ul>
-      <li>Email: <a href="mailto:innovate.myapps@gmail.com">innovate.myapps@gmail.com</a></li>
-      <li>Phone: +94 758 072 622</li>
-      <li>LinkedIn: <a href="https://www.linkedin.com/in/jayani-malsha-6a6822266/" target="_blank">Jayani Malsha</a></li>
-      <li>GitHub: <a href="https://github.com/JayaniMalsha" target="_blank">JayaniMalsha</a></li>
+        <li>Email: innovate.myapps@gmail.com</li>
+        <li>Phone: +94 758 072 622</li>
     </ul>
 
-    <button id="acceptPrivacy" style="background:#667eea;color:white;padding:12px 25px;border:none;border-radius:6px;cursor:pointer;margin-top:15px;">I Understand</button>
-  </div>
+    <!-- Back Button -->
+    <a href="{{ url_for('signup_get') }}" class="btn">⬅ Back to Sign Up</a>
 </div>
 
-<!-- Trigger Link Example -->
-<a href="#" id="showPrivacy" style="color:#667eea;text-decoration:underline;">Read Privacy Policy</a>
-
-<script>
-  const modal = document.getElementById('privacyModal');
-  const showBtn = document.getElementById('showPrivacy');
-  const closeBtn = document.getElementById('closePrivacy');
-  const acceptBtn = document.getElementById('acceptPrivacy');
-
-  showBtn.addEventListener('click', e => {
-    e.preventDefault();
-    modal.style.display = 'block';
-  });
-
-  closeBtn.addEventListener('click', () => modal.style.display = 'none');
-  acceptBtn.addEventListener('click', () => modal.style.display = 'none');
-
-  window.addEventListener('click', e => {
-    if(e.target == modal) modal.style.display = 'none';
-  });
-</script>
 </body>
 </html>

@@ -75,8 +75,10 @@ nav a.active { color:var(--mint); }
   padding:9px 20px !important; border-radius:10px !important;
   box-shadow:0 4px 20px rgba(0,169,145,0.25);
 }
-.nav-cta:hover { transform:translateY(-1px); box-shadow:0 6px 25px rgba(0,169,145,0.4) !important; }
 
+.nav-cta:hover { transform:translateY(-1px); box-shadow:0 6px 22px rgba(0,158,138,0.35) !important; }
+.nav-logout { color:#c0392b !important; }
+.nav-logout:hover { background:rgba(192,57,43,0.07) !important; }
 /* ─── PAGE WRAP ─── */
 .page-wrap {
   position:relative; z-index:10;
@@ -312,7 +314,7 @@ footer {
     <a href="{{ url_for('home') }}">Home</a>
     <a href="{{ url_for('analyze') }}">Analyze</a>
     <a href="{{ url_for('feedback_page') }}">Feedback</a>
-    <a href="{{ url_for('login') }}">Login</a>
+    <a href="{{ url_for('logout') }}" class="nav-logout">Logout</a>
     <a href="/profile" class="nav-cta active">My Profile</a>
   </nav>
 </header>
@@ -454,7 +456,7 @@ footer {
 
     <div class="footer-col">
       <h5>Account</h5>
-      <a href="{{ url_for('login') }}">Login</a>
+      <a href="{{ url_for('login_get') }}">Login</a>
       <a href="{{ url_for('privacy') }}">Privacy Policy</a>
       <a href="#">Terms of Use</a>
     </div>
